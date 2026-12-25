@@ -1,138 +1,333 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reading List</title>
-    <link rel="icon" href="/favicon1.ico" type="image/x-icon">
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanishk Bansode</title>
+<meta name="description" content="Tanishk Bansode builds machine learning systems and ships them: a self-play UNO agent that runs in the browser, a point-in-time pipeline over SEC filings, and benchmarking tools that report uncertainty instead of guessing.">
+<link rel="canonical" href="https://tanishkbansode.github.io/">
+<meta name="theme-color" content="#0a0b0d">
+<meta name="color-scheme" content="dark">
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3R5Y1SD3MR"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-3R5Y1SD3MR', {
-            'cookie_domain': 'auto'
-        });
-    </script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tanishkbansode.github.io/">
+<meta property="og:title" content="Tanishk Bansode">
+<meta property="og:description" content="Machine learning systems, shipped. A self-play UNO agent in the browser, a point-in-time pipeline over SEC filings, and benchmarking tools that report uncertainty.">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'custom-bg': '#1a202c',
-                    }
-                }
-            }
-        }
-    </script>
+<link rel="icon" href="favicon1.ico" type="image/x-icon">
+<link rel="preload" href="assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3R5Y1SD3MR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-3R5Y1SD3MR', { 'cookie_domain': 'auto' });
+</script>
 </head>
-<body class="bg-custom-bg text-white font-sans">
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-        <header class="text-center mb-12">
-            <h1 class="text-3xl md:text-4xl font-bold mb-2">Reading List</h1>
-            <p class="text-gray-400">A curated collection of books and resources for your Short-Attention Span.</p>
-        </header>
+<body>
+<a class="skip" href="#main">Skip to content</a>
 
-        <main class="space-y-12">
-            <section aria-labelledby="books-heading">
-                <h2 id="books-heading" class="text-xl font-semibold mb-4 text-gray-200 border-b border-gray-700 pb-2">Books &amp; PDFs</h2>
-                <ul class="space-y-6">
-                    <li>
-                        <a href="/books/book1.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            Why Socialism? <span class="text-sm text-gray-400">(/books/book1.pdf)</span>
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">By Albert Einstein, where he elucidates how Socialism is a better option compared to Capitalism</p>
-                    </li>
-                    <li>
-                        <a href="/books/book2.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            Communal Riots and their Solutions <span class="text-sm text-gray-400">(/books/book2.pdf)</span>
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">By Bhagat Singh, where he critiques the destructive impact of communal violence, and problems in society which still exist today.</p>
-                    </li>
-                    
-                    <li>
-                        <a href="/books/book3.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            The World As I See It <span class="text-sm text-gray-400">(/books/book3.pdf)</span>
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">By Albert Einstein, which includes a compilation of his non-academic writings, which shows his human side.</p>
-                    </li>
-                </ul>
-            </section>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="mark" href="./">Tanishk Bansode</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#also">Also built</a>
+      <a href="#reading">Reading</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
 
-            <section aria-labelledby="pages-heading">
-                <h2 id="pages-heading" class="text-xl font-semibold mb-4 text-gray-200 border-b border-gray-700 pb-2">Hosted GitHub Pages (tanishkbansode.github.io/*)</h2>
-                <ul class="space-y-4">
-                    <li>
-                        <a href="https://tanishkbansode.github.io/3dviewer/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /3dviewer/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">3D Model Viewer for opening and viewing <code>.stl</code> and <code>.glb</code> files.</p>
-                    </li>
-                    <li>
-                        <a href="https://tanishkbansode.github.io/bubblewatch/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /bubblewatch/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">BubbleWatch · AI Cycle &amp; Systemic Fragility Observatory.</p>
-                    </li>
-                    <li>
-                        <a href="https://tanishkbansode.github.io/nfc-ins/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /nfc-ins/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">I²IT Ground Floor — NFC Navigation.</p>
-                    </li>
-                    <li>
-                        <a href="https://tanishkbansode.github.io/product-grid-to-preview/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /product-grid-to-preview/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">GridToFullPreview Codrops UI animation demo.</p>
-                    </li>
-                    <li>
-                        <a href="https://tanishkbansode.github.io/uno-ataraxos/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /uno-ataraxos/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">Ataraxos-UNO — Imperfect-information 1v1 UNO RL agent running client-side in WebGPU/WASM.</p>
-                    </li>
-                    <li>
-                        <a href="https://tanishkbansode.github.io/YouTubeZen/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /YouTubeZen/
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">YouTube Zen — Distraction-free YouTube viewer without recommendations, comments, or promotions.</p>
-                    </li>
-                </ul>
-            </section>
+<main id="main">
+  <section class="wrap hero" aria-labelledby="name">
+    <p class="eyebrow">Pune, India &middot; B.Tech Computer Engineering, I&sup2;IT &middot; 2026&ndash;2030</p>
+    <h1 id="name">Tanishk Bansode</h1>
+    <p class="lede">I build machine learning systems and then ship them somewhere you can actually run them. A self-play UNO agent that plays you in a browser tab, a point-in-time research pipeline over SEC filings, and a benchmarking tool that says <em>inconclusive</em> when it cannot tell two implementations apart.</p>
+    <p class="status"><span class="dot" aria-hidden="true"></span>Open to ML research and engineering internships.</p>
+    <ul class="links">
+      <li><a href="https://github.com/TanishkBansode">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/tanishkbansode/">LinkedIn</a></li>
+      <li><a href="https://x.com/TanishkBansode">X</a></li>
+      <li><a href="mailto:bansodetanishk@gmail.com">bansodetanishk@gmail.com</a></li>
+    </ul>
+  </section>
 
-            <section aria-labelledby="repo-files-heading">
-                <h2 id="repo-files-heading" class="text-xl font-semibold mb-4 text-gray-200 border-b border-gray-700 pb-2">Other Pages &amp; Files in This Repo</h2>
-                <ul class="space-y-4">
-                    <li>
-                        <a href="/myreadings.html" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /myreadings.html
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">Books I've Read — chronological list of books read, sorted by date.</p>
-                    </li>
-                    <li>
-                        <a href="/knightkiller.stl" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /knightkiller.stl
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">Hosted 3D STL model file.</p>
-                    </li>
-                    <li>
-                        <a href="/image.png" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 focus-visible:outline-offset-2 rounded">
-                            /image.png
-                        </a>
-                        <p class="text-gray-400 text-sm mt-1">Hosted PNG image.</p>
-                    </li>
-                </ul>
-            </section>
-        </main>
-
-        <footer class="text-center mt-12">
-            <p class="text-gray-500 text-sm">&copy; 2024 Lorem Ipsum</p>
-        </footer>
+  <section class="wrap" id="work" aria-labelledby="work-h">
+    <div class="sechead">
+      <h2 id="work-h">Selected work</h2>
+      <span class="count">six projects</span>
     </div>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">01</span>
+        <h3 class="entry-title">Ataraxos-UNO</h3>
+        <p class="entry-when">Nov &ndash; Dec 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://tanishkbansode.github.io/uno-ataraxos/">Play it</a></li>
+          <li><a href="https://github.com/TanishkBansode/uno-ataraxos">Source</a></li>
+          <li><a href="https://github.com/TanishkBansode/uno-ataraxos/blob/main/docs/RESEARCH.md">Method notes</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">A self-play reinforcement learning agent for 1v1 UNO, running entirely in the browser.</p>
+        <p>The agent is two networks. A 2.24M-parameter policy trained for 100M self-play steps on a vectorised C++ engine, with the turn-order handling that non-alternating Skip and Reverse actually require. Behind it, a 2.42M-parameter autoregressive belief network that models the opponent's hidden hand as a multiset, with exact card bounds after a reshuffle and a mask that rules out dead ends. It beats the analytic hypergeometric prior by 1.19 nats per hand on held-out deals, which is the difference between "probably red" and a distribution worth searching over.</p>
+        <p>Inference runs in a Web Worker: 17.8 MB of ONNX weights on WebGPU, a WASM fallback, no server. The export is checked against PyTorch on 100/100 argmax decisions, and the browser rollout code against the C++ training engine on 4,000/4,000 steps. Toggle X-Ray mid-match to see the distribution it has inferred over your cards.</p>
+        <dl class="stats">
+          <div><dt>vs random</dt><dd>98.6%</dd></div>
+          <div><dt>vs greedy</dt><dd>72.3%</dd></div>
+          <div><dt>vs expert heuristic</dt><dd>64.5%</dd></div>
+          <div><dt>belief vs prior</dt><dd>+1.19 nats</dd></div>
+        </dl>
+        <p class="fineprint">Win rates on mirrored duplicate decks, 250 to 500 games per opponent, so deal variance cancels out.</p>
+        <figure>
+          <a href="assets/img/ataraxos.png" target="_blank" rel="noopener"><img src="assets/img/ataraxos.png" width="1400" height="875" alt="A game of UNO in the browser with the X-Ray panel open, showing the probability the agent assigns to each colour and draw card in the player's hand."></a>
+          <figcaption>X-Ray open during a live match: the probabilities it puts on each colour and draw card in your hand, updated after every turn.</figcaption>
+        </figure>
+        <ul class="stack">
+          <li>Python</li>
+          <li>C++</li>
+          <li>PyTorch</li>
+          <li>ONNX Runtime Web</li>
+          <li>WebGPU</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">02</span>
+        <h3 class="entry-title">BubbleWatch</h3>
+        <p class="entry-when">Aug &ndash; Dec 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://tanishkbansode.github.io/bubblewatch/">Live site</a></li>
+          <li><a href="https://github.com/TanishkBansode/bubblewatch">Source</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">A point-in-time research pipeline over SEC filings, credit spreads and macro data, plus the econometrics to test what comes out of it.</p>
+        <p>It ingests 10-Q and 10-K XBRL for six hyperscalers, de-accumulates the year-to-date cash-flow figures, and exposes a filing only after its public filing date. That rule is the whole design: a backtest that can read a filing early will find returns nobody could have earned. Alongside the fundamentals it pulls FRED credit series, equity and volatility data, and arXiv and Hacker News activity as a research-velocity signal.</p>
+        <p>The analysis is the part worth arguing about. GSADF and BSADF explosive-bubble tests with wild-bootstrap critical values, LPPLS fits with a damping condition and residual-stationarity scoring, and a forward-filtered HMM computed in log space inside expanding refit blocks so nothing smooths backwards. Forecasts are scored with purged walk-forward cross-validation, Murphy Brier decomposition, Diebold-Mariano and Pesaran-Timmermann tests, and a Deflated Sharpe ratio against 10 bps of trading cost.</p>
+        <p>It runs as one pipeline: ingest, econometrics, models, backtest, then a static site generated from the resulting data lake.</p>
+        <dl class="stats">
+          <div><dt>hyperscalers</dt><dd>6</dd></div>
+          <div><dt>forecast models</dt><dd>4</dd></div>
+          <div><dt>cost per trade</dt><dd>10 bps</dd></div>
+          <div><dt>future smoothing</dt><dd>none</dd></div>
+        </dl>
+        <ul class="stack">
+          <li>Python</li>
+          <li>SQL</li>
+          <li>scikit-learn</li>
+          <li>SEC EDGAR</li>
+          <li>FRED</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">03</span>
+        <h3 class="entry-title">LeetBench</h3>
+        <p class="entry-when">Dec 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://github.com/TanishkBansode/leetbench">Source</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">A benchmarking CLI for LeetCode solutions that reports what it can measure and refuses to guess the rest.</p>
+        <p>Drop in an unmodified <code>Solution</code> file and a small config that generates inputs. LeetBench runs it across six input strata (random, sorted, reversed, repeated, degenerate, adversarial) over six data structures, clones the arguments so nothing leaks between samples, keeps generation, validation and tracing outside the timed window, then fits a scaling model over the results.</p>
+        <p>Every timed sample runs in its own subprocess with a <code>SIGKILL</code> timeout, so a quadratic solution on a large input kills a worker instead of hanging the run. Comparison mode differentially tests two implementations before interleaving A/B and B/A rounds. It prints <em>inconclusive</em> when the sizes, the noise, or the 41.67 ns timer tick on Apple Silicon cannot separate two results, which is the answer most micro-benchmarks quietly avoid giving.</p>
+        <dl class="stats">
+          <div><dt>runtime dependencies</dt><dd>0</dd></div>
+          <div><dt>input strata</dt><dd>6</dd></div>
+          <div><dt>timer tick</dt><dd>41.67 ns</dd></div>
+          <div><dt>exit codes</dt><dd>8</dd></div>
+        </dl>
+        <ul class="stack">
+          <li>Python</li>
+          <li>standard library only</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">04</span>
+        <h3 class="entry-title">TSP-Laya</h3>
+        <p class="entry-when">Oct 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://github.com/TanishkBansode/TSP-Laya">Source</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">Fine-tuning a decision model to construct Travelling Salesman tours, one city at a time.</p>
+        <p>Laya is a ModernBERT-large decision model trained on calibrated decisions. I taught it to pick the next city, and gave it seven scale-invariant spatial features to work with: nearest-neighbour rank, normalised distance, incoming-direction cosine, distance to the unvisited cluster centroid, two-step lookahead, distance back to the depot, raw step length. Eight candidate slots cover 99.9% of LKH's optimal next choices, which keeps the action space small enough for a model with no spatial prior.</p>
+        <p>Benchmarked on 50 held-out graphs from 20 to 500 cities against LKH and nearest-neighbour, reported by size band rather than as one aggregate number, because the aggregate hides the part that matters: the gap widens as the instance grows. I tried to get it to learn 2-opt and it failed outright. That is the next experiment, not a result.</p>
+        <dl class="stats">
+          <div><dt>gap vs LKH</dt><dd>+23.8%</dd></div>
+          <div><dt>with 2-opt</dt><dd>+10.9%</dd></div>
+          <div><dt>per decision</dt><dd>35 ms</dd></div>
+          <div><dt>held-out graphs</dt><dd>20&ndash;500 cities</dd></div>
+        </dl>
+        <figure>
+          <a href="assets/img/tsp-laya.png" target="_blank" rel="noopener"><img src="assets/img/tsp-laya.png" width="1400" height="531" alt="Two charts. The left one compares the optimality gap of base Laya, fine-tuned Laya and fine-tuned Laya with 2-opt across four size bands. The right one shows first-step decision accuracy rising from 3.6% for base Laya to 85.5% after calibrated fine-tuning."></a>
+          <figcaption>Held-out benchmark, 50 graphs. Tour construction on the left; the same tours after 2-opt on the right.</figcaption>
+        </figure>
+        <ul class="stack">
+          <li>PyTorch</li>
+          <li>Hugging Face</li>
+          <li>ModernBERT</li>
+          <li>LKH</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">05</span>
+        <h3 class="entry-title">DPP Papers</h3>
+        <p class="entry-when">Feb &ndash; Dec 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://github.com/TanishkBansode/dpp-quiz-generator">Source</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">Turns scanned problem sheets into timed, exam-style practice tests.</p>
+        <p>NTA-style test mode with configurable marking schemes, a five-state question palette, mark-for-review, resume after closing the tab, and a review dashboard that can retry only the questions you got wrong. Solutions are generated per question and rendered in LaTeX, with the model and prompt recorded next to each answer so a student can see where the explanation came from.</p>
+        <p>The admin side took most of the work. HMAC-signed <code>HttpOnly</code> session cookies, timing-safe password comparison, CSRF and Origin validation on every mutating route, chunked PDF upload with a draft preview, and answer-key conflict detection before a paper can publish. Firestore is reached through a scoped service account over REST so the security rules can stay default-deny.</p>
+        <ul class="stack">
+          <li>TypeScript</li>
+          <li>Next.js</li>
+          <li>Firestore</li>
+          <li>Gemini</li>
+          <li>KaTeX</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="rail">
+        <span class="idx">06</span>
+        <h3 class="entry-title">VibeCam</h3>
+        <p class="entry-when">Dec 2026</p>
+        <ul class="entry-links">
+          <li><a href="https://github.com/TanishkBansode/VibeCam">Source</a></li>
+        </ul>
+      </div>
+      <div class="body">
+        <p class="entry-lede">A real-time stylised camera for Apple Silicon, in Swift, Metal and Core ML.</p>
+        <p>The frame never leaves the GPU. Vision landmarks, a 19-class face-parsing model and person segmentation all run on the same buffer that gets rendered, which is why the outline does not lag behind your face when you move. The face parse is a 64&times;64 logit tensor upsampled on the GPU: 1.82 ms median, 8.9&times; faster than running the full-resolution mask.</p>
+        <p>Colour work happens in OKLab against 32-colour palettes, with temporal hysteresis so the palette does not flicker between frames, and a selective-outline pass that expands edges without swallowing detail. Frames go to OBS over Syphon with no copies in between, and closing the preview window drops rendering to the menu bar while the stream keeps running. All of it on a fanless 16 GB MacBook Air, next to OBS and a browser.</p>
+        <dl class="stats">
+          <div><dt>face parse</dt><dd>1.82 ms</dd></div>
+          <div><dt>vs full-res mask</dt><dd>8.9&times; faster</dd></div>
+          <div><dt>palette</dt><dd>32 OKLab</dd></div>
+          <div><dt>output</dt><dd>30 fps</dd></div>
+        </dl>
+        <ul class="stack">
+          <li>Swift</li>
+          <li>Metal</li>
+          <li>Core ML</li>
+          <li>AVFoundation</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="wrap" id="also" aria-labelledby="also-h">
+    <div class="sechead">
+      <h2 id="also-h">Also built</h2>
+      <span class="count">smaller things</span>
+    </div>
+    <ul class="grid-list">
+      <li>
+        <h3>uno-gym</h3>
+        <p>A pure-Python 1v1 UNO environment with Gymnasium support, a 61-action masked space, and about 2,000 complete games per second. The engine the agent above was trained on.</p>
+        <p class="mini-links"><a href="https://github.com/TanishkBansode/uno-gym">Source</a></p>
+      </li>
+      <li>
+        <h3>YouTubeZen</h3>
+        <p>An installable web app that plays YouTube with no recommendations, no comments, no Shorts. Keyless, through Invidious and Piped with automatic failover.</p>
+        <p class="mini-links"><a href="https://tanishkbansode.github.io/YouTubeZen/">Live</a><a href="https://github.com/TanishkBansode/YouTubeZen">Source</a></p>
+      </li>
+      <li>
+        <h3>Right2Comment</h3>
+        <p>A Firefox extension that opens a comment thread next to any YouTube video, stored on its own server instead of YouTube's. Published on Mozilla Add-ons.</p>
+        <p class="mini-links"><a href="https://addons.mozilla.org/en-US/firefox/addon/right2comment/">Add-on</a><a href="https://github.com/TanishkBansode/right2comment">Source</a></p>
+      </li>
+      <li>
+        <h3>EmojiSearch</h3>
+        <p>Describe an emoji and find it: sentence-transformer embeddings over a FAISS index, with a CLI and a hosted demo.</p>
+        <p class="mini-links"><a href="https://huggingface.co/spaces/TanishkB/emojisearch">Demo</a><a href="https://github.com/TanishkBansode/emojisearch">Source</a></p>
+      </li>
+      <li>
+        <h3>Wangchuk Tracker</h3>
+        <p>FastAPI and Turso news tracker that filters, deduplicates and summarises coverage of Sonam Wangchuk, refreshing hourly on GitHub Actions.</p>
+        <p class="mini-links"><a href="https://github.com/TanishkBansode/wangchuk-tracker">Source</a></p>
+      </li>
+      <li>
+        <h3>3D Viewer</h3>
+        <p>Drop a <code>.stl</code> or <code>.glb</code> into the browser and orbit it. Three.js, a single file.</p>
+        <p class="mini-links"><a href="https://tanishkbansode.github.io/3dviewer/">Live</a><a href="https://github.com/TanishkBansode/3dviewer">Source</a></p>
+      </li>
+      <li>
+        <h3>Forest Fire</h3>
+        <p>A cellular automaton on a grid of trees, written to watch the cluster sizes come out power-law distributed.</p>
+        <p class="mini-links"><a href="https://github.com/TanishkBansode/forestfire">Source</a></p>
+      </li>
+      <li>
+        <h3>Unicode Emoji Dataset</h3>
+        <p>A reproducible Emoji 18.0 dataset with CLDR 49 English names, keywords and generated descriptions.</p>
+        <p class="mini-links"><a href="https://github.com/TanishkBansode/unicode-emoji-dataset">Source</a></p>
+      </li>
+      <li>
+        <h3>Smartish Lamp</h3>
+        <p>An ESP32 driving a relay over BLE, with a Flutter app for the phone side.</p>
+        <p class="mini-links"><a href="https://github.com/TanishkBansode/smartish_lamp">Source</a></p>
+      </li>
+      <li>
+        <h3>NFC Navigation</h3>
+        <p>Tap a tag, get the floor plan. Built for the ground floor of my college building.</p>
+        <p class="mini-links"><a href="https://tanishkbansode.github.io/nfc-ins/">Live</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="reading" aria-labelledby="reading-h">
+    <div class="sechead">
+      <h2 id="reading-h">Reading</h2>
+    </div>
+    <p class="reading-intro">This domain started as a reading list, and I kept it. What I have read is on one page; a few of the short essays I go back to are hosted here as PDFs.</p>
+    <ul class="reading-list">
+      <li><a href="myreadings.html">Everything I have read</a><span class="note">chronological, with dates</span></li>
+      <li><a href="books/book1.pdf">Why Socialism?</a><span class="note">Albert Einstein</span></li>
+      <li><a href="books/book2.pdf">Communal Riots and their Solutions</a><span class="note">Bhagat Singh</span></li>
+      <li><a href="books/book3.pdf">The World As I See It</a><span class="note">Albert Einstein</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap contact" id="contact" aria-labelledby="contact-h">
+    <div class="sechead">
+      <h2 id="contact-h">Contact</h2>
+    </div>
+    <p>Email is the fastest way to reach me. I answer everything that is not a recruiter template.</p>
+    <ul class="links">
+      <li><a href="mailto:bansodetanishk@gmail.com">bansodetanishk@gmail.com</a></li>
+      <li><a href="https://github.com/TanishkBansode">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/tanishkbansode/">LinkedIn</a></li>
+      <li><a href="https://x.com/TanishkBansode">X</a></li>
+      <li><a href="https://leetcode.com/u/bansodetanishk/">LeetCode</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>&copy; 2026 Tanishk Bansode</p>
+  <p>Hand-written HTML and CSS. No framework, no build step.</p>
+</footer>
 </body>
 </html>
