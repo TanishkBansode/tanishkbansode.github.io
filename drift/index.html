@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drift</title>
+<meta name="claude:search" content="A prototype of a live location sharing app on a tilted 3D city map with dummy friends. Drag a time slider to see where they will be, meet halfway, and set how precisely you are shown.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--g:rgba(17,23,44,.78);--ink:#eef1ff;--dim:#98a2c6;--line:rgba(255,255,255,.12);--a:#ffb648}
+[data-m=obsidian]{--g:rgba(14,15,18,.82);--dim:#8d929c}
+[data-m=daylight]{--g:rgba(255,255,255,.84);--ink:#14182b;--dim:#5d6478;--line:rgba(20,24,43,.12)}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink)}
+#map,#c{position:fixed;inset:0;width:100%;height:100%}#c{pointer-events:none}.maplibregl-ctrl-top-left{top:calc(64px + env(safe-area-inset-top,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.g{background:var(--g);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#who{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));border-radius:30px;padding:10px 16px;font-weight:700}
+#who span{font-weight:400;color:var(--dim);margin-left:8px}
+#orbs{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:grid;gap:10px}
+#orbs button{width:46px;height:46px;border-radius:50%;font-size:13px;font-weight:700}
+#dock,#sheet,#list,#ask{position:fixed;left:10px;right:10px;margin:auto;max-width:430px;border-radius:28px;padding:16px}
+#dock{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#list{top:calc(68px + env(safe-area-inset-top,0px))}
+#ask,#sheet{bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+b.t{font-size:22px;letter-spacing:-.02em}small{color:var(--dim);font-size:13px}
+.n{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--a);height:34px}
+.seg{display:flex;flex:1;background:var(--line);border-radius:22px;padding:3px}
+.seg button{flex:1;padding:9px 2px;border-radius:19px;font-size:13px}
+.seg [aria-pressed=true]{background:var(--ink);color:#141a30;font-weight:700}
+[data-m=daylight] .seg [aria-pressed=true]{color:#fff}
+.go{background:var(--a);color:#1b1204;border-radius:22px;padding:12px 16px;font-weight:700}
+.alt{background:var(--line);border-radius:22px;padding:12px 16px}
+#list button{display:flex;width:100%;justify-content:space-between;padding:11px 4px}
+</style></head><body data-m="fiord">
+<div id="map"></div><canvas id="c" aria-hidden="true"></canvas>
+<button id="who" class="g">drift<span>4 live</span></button>
+<div id="list" class="g" hidden></div>
+<div id="orbs"><button class="g" id="north" aria-label="Face north">N</button><button class="g" id="tilt" aria-label="Toggle 3D">2D</button><button class="g" id="style" aria-label="Change map style">◐</button><button class="g" id="me" aria-label="Center on me">◎</button></div>
+<div id="ask" class="g"><b class="t">Find your people</b><p id="why" style="margin:8px 0 14px">Drift needs your location to put you on the map. Friends are simulated, and your position isn’t saved.</p><div class="row"><button class="go" id="allow" style="flex:1">Use my location</button><button class="alt" id="demo">View demo</button></div></div>
+<div id="dock" class="g" hidden>
+ <div id="time"><div class="row"><b class="t" id="when">Now</b><small id="hint">Drag to look ahead</small></div>
+ <input id="ahead" type="range" min="0" max="15" step="0.1" value="0" aria-label="Minutes ahead"></div>
+ <div id="card" hidden><div class="row"><b class="t" id="name"></b><button id="x" class="alt" aria-label="Close">✕</button></div>
+  <p class="n" id="stats" style="margin:6px 0 12px"></p>
+  <div class="row" style="margin-bottom:12px"><button class="go" id="meet" style="flex:1">Meet halfway</button><button class="alt" id="follow">Follow</button></div></div>
+ <div class="row"><div class="seg" id="seg"><button aria-pressed="true">Exact</button><button aria-pressed="false">Fuzzy</button><button aria-pressed="false">Hidden</button></div><button class="go n" id="share">59:59</button></div>
+</div>
+<div id="sheet" class="g" hidden><div class="row"><b class="t">Share your location</b><button id="shut" class="alt" aria-label="Close">✕</button></div>
+ <p style="margin:6px 0 12px"><small>Sharing stops by itself when time runs out.</small></p>
+ <div class="seg" id="dur"><button data-s="900" aria-pressed="false">15 min</button><button data-s="3600" aria-pressed="true">1 hour</button><button data-s="14400" aria-pressed="false">4 hours</button><button data-s="0" aria-pressed="false">No limit</button></div>
+ <div class="row" style="margin-top:12px"><button class="go" id="copy" style="flex:1">Copy invite link</button><button class="alt" id="end">End sharing</button></div>
+ <p id="msg" role="status" style="margin-top:10px;user-select:all"></p></div>
+<script>
+const $=s=>document.getElementById(s),cv=$('c'),X=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TH={fiord:{road:'#2c3860',land:'#1b2443',top:'#3b4a7a',s1:'#2b375f',s2:'#232d50',water:'#123a5c',park:'#1d3d48'},
+obsidian:{road:'#25272d',land:'#0d0e11',top:'#2b2e36',s1:'#1e2027',s2:'#17191e',water:'#0b2030',park:'#12231b'},
+daylight:{road:'#fff',land:'#e8e6e1',top:'#f7f5f1',s1:'#cfccc5',s2:'#bdbab4',water:'#a9d3ea',park:'#c5e0bd'}};
+const P=[['Maya','#ffb648',1.4,'Walking',[-330,-220,110,-220,110,220,-330,220],60],['Arjun','#5ee6b0',5.5,'On a scooter',[220,-440,660,-440,660,110,220,110],300],['Sara','#6fd3ff',4,'Cycling',[-440,330,330,330,330,550,-440,550],900],['Kabir','#ff7a9c',9,'Driving',[-880,-660,880,-660,880,-550,-880,-550],700]].map(a=>({n:a[0],c:a[1],v:a[2],mode:a[3],p:a[4],o:a[5]}));
+function pos(q,t){const p=q.p,m=p.length/2,L=[];let len=0;for(let i=0;i<m;i++){const j=(i+1)%m;L[i]=Math.hypot(p[j*2]-p[i*2],p[j*2+1]-p[i*2+1]);len+=L[i]}let d=(q.o+q.v*t)%len;if(d<0)d+=len;let i=0;while(d>L[i])d-=L[i++];const j=(i+1)%m,f=d/L[i],x=p[i*2],y=p[i*2+1],dx=p[j*2]-x,dy=p[j*2+1]-y;return{x:x+dx*f,y:y+dy*f,a:Math.atan2(dy,dx)}}
+let W,H,sel=null,follow=false,meet=null,mode=0,ahead=0,left=3599,hits=[],live=false,wid,k=0,A=[73.8567,18.5204],me={x:0,y:0};
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0)}size();onresize=size;
+const kx=()=>111320*Math.cos(A[1]*Math.PI/180),ll=(x,y)=>[A[0]+x/kx(),A[1]-y/110540];
+function pr(x,y,h=0){const q=map.project(ll(x,y));return[q.x,q.y-h*k]}
+function poly(pts,fill){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.fillStyle=fill;X.fill()}
+function circle(x,y,r,fill,stroke){X.beginPath();X.arc(x,y,r,0,7);if(fill){X.fillStyle=fill;X.fill()}if(stroke){X.strokeStyle=stroke;X.lineWidth=2;X.stroke()}}
+function ring(x,y,r){return Array.from({length:48},(_,i)=>pr(x+Math.cos(i/7.64)*r,y+Math.sin(i/7.64)*r))}
+function pill(x,y,text,c){X.font='700 12px "Space Grotesk",sans-serif';const w=X.measureText(text).width+18;X.beginPath();X.roundRect(x-w/2,y-11,w,22,11);X.fillStyle='#0f1530ee';X.fill();X.fillStyle=c;X.textAlign='center';X.textBaseline='middle';X.fillText(text,x,y+1)}
+const dist=p=>Math.hypot(p.x-me.x,p.y-me.y),fm=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km',mins=(d,v)=>Math.max(1,Math.round(d*1.25/v/60));
+function arc(a,b,c,T){X.beginPath();for(let i=0;i<=30;i++){const f=i/30,q=pr(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,Math.sin(f*Math.PI)*Math.hypot(b.x-a.x,b.y-a.y)*.3);i?X.lineTo(...q):X.moveTo(...q)}X.strokeStyle=c;X.lineWidth=2.5;X.setLineDash([7,7]);X.lineDashOffset=calm?0:-T*25;X.stroke();X.setLineDash([])}
+function frame(ms){const T=ms/1000,t=T+ahead*60,C=TH[document.body.dataset.m];
+X.clearRect(0,0,W,H);hits=[];if(!live)return requestAnimationFrame(frame);
+if(sel&&follow){const q=pos(sel,t);map.jumpTo({center:ll(q.x,q.y)})}
+k=512*2**map.getZoom()/(40075017*Math.cos(A[1]*Math.PI/180))*Math.sin(map.getPitch()*Math.PI/180);
+const m=pr(me.x,me.y),beat=calm?.4:T%2/2;
+if(mode==1){poly(ring(me.x+90,me.y-70,400),'#6fd3ff22');X.strokeStyle='#6fd3ff';X.stroke();pill(...m,'Your 400 m zone','#6fd3ff')}
+else{if(!mode){poly(ring(me.x,me.y,me.acc||20),"#4f7cff22");const g=ring(me.x,me.y,20+beat*70);X.beginPath();g.forEach(p=>X.lineTo(...p));X.closePath();X.strokeStyle=`rgba(255,255,255,${1-beat})`;X.stroke();if(Number.isFinite(me.h)){const a=me.h*Math.PI/180;poly([m,...[-.35,.35].map(o=>pr(me.x+Math.sin(a+o)*150,me.y-Math.cos(a+o)*150))],'#4f7cff55')}}circle(...m,10,mode?'#777':'#fff','#4f7cff');pill(m[0],m[1]+24,mode?'Hidden':'You','#fff')}
+if(meet){P.filter(p=>p==sel).forEach(p=>arc(pos(p,t),meet,p.c,T));arc(me,meet,'#fff',T);const q=pr(meet.x,meet.y,60);X.fillStyle='#fff';X.fillRect(q[0]-1,q[1],2,pr(meet.x,meet.y)[1]-q[1]);pill(q[0],q[1],'Meet here','#fff')}else if(sel)arc(me,pos(sel,t),sel.c,T);
+for(const p of P){const q=pos(p,t),g=pr(q.x,q.y),top=[g[0],g[1]-34-(calm?0:Math.sin(T*3+p.o)*2)];
+for(let i=14;i>0;i--){X.beginPath();X.moveTo(...pr(...Object.values(pos(p,t-i*2)).slice(0,2)));X.lineTo(...pr(...Object.values(pos(p,t-i*2+2)).slice(0,2)));X.strokeStyle=p.c;X.globalAlpha=1-i/15;X.lineWidth=(15-i)/2.4;X.lineCap='round';X.stroke()}X.globalAlpha=1;
+if(ahead>.2){const n=pr(...Object.values(pos(p,T)).slice(0,2));X.setLineDash([3,4]);circle(...n,11,null,p.c);X.setLineDash([])}
+if(g[0]<20||g[0]>W-20||g[1]<90||g[1]>H-210){const x=Math.max(52,Math.min(W-52,g[0])),y=Math.max(110,Math.min(H-230,g[1]));const x2=y<290?Math.min(x,W-125):x;pill(x2,y,p.n+' '+fm(dist(q)),p.c);hits.push([x2,y,p]);continue}
+circle(...g,5,p.c);X.fillStyle=p.c;X.fillRect(g[0]-1,top[1],2,g[1]-top[1]);const h=pr(q.x+Math.cos(q.a)*60,q.y+Math.sin(q.a)*60),a=Math.atan2(h[1]-g[1],h[0]-g[0]);
+poly([0,2.4,-2.4].map((o,i)=>[top[0]+Math.cos(a+o)*(i?17:28),top[1]+Math.sin(a+o)*(i?17:28)]),p.c);circle(...top,17,p.c,'#fff');X.fillStyle='#111';X.font='700 15px "Space Grotesk",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(p.n[0],top[0],top[1]+1);
+pill(top[0],top[1]-31,p.n+' '+fm(dist(q)),p.c);hits.push([...top,p])}
+if(sel){const d=dist(pos(sel,t));$('name').textContent=sel.n;$('stats').textContent=meet?`You ${mins(dist(meet),1.4)} min, ${sel.n} ${mins(Math.hypot(meet.x-pos(sel,t).x,meet.y-pos(sel,t).y),sel.v)} min`:`${sel.mode}, ${Math.round(sel.v*3.6)} km/h, ${fm(d)}, ${mins(d,sel.v)} min away`}
+requestAnimationFrame(frame)}
+function pick(p){sel=p;meet=null;follow=false;const q=pos(p,performance.now()/1000+ahead*60);map.easeTo({center:ll(q.x,q.y),zoom:Math.max(map.getZoom(),15.5)});$('card').hidden=false;$('list').hidden=true;$('follow').textContent='Follow'}
+const M=Object.keys(TH);let mi=matchMedia('(prefers-color-scheme:light)').matches?2:0;document.body.dataset.m=M[mi];
+const style=()=>{const C=TH[M[mi]],l=(id,type,layer,paint,x={})=>({id,type,source:'o','source-layer':layer,paint,...x}),h=['coalesce',['get','render_height'],6],label={'text-color':mi==2?'#5d6478':'#98a2c6','text-halo-color':C.land,'text-halo-width':1.5},text={'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12};
+return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[{id:'bg',type:'background',paint:{'background-color':C.land}},
+l('green','fill','landcover',{'fill-color':C.park},{filter:['match',['get','class'],['grass','wood'],true,false]}),l('park','fill','park',{'fill-color':C.park}),l('water','fill','water',{'fill-color':C.water}),
+l('road','line','transportation',{'line-color':C.road,'line-width':['interpolate',['exponential',1.6],['zoom'],11,.6,18,['match',['get','class'],['motorway','trunk','primary'],30,['secondary','tertiary'],22,['path','track'],4,14]]},{filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'}}),
+l('bld','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],h,0,C.s1,60,C.top],'fill-extrusion-height':h,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.92},{minzoom:13}),
+l('street','symbol','transportation_name',label,{minzoom:14,layout:{...text,'symbol-placement':'line'}}),l('place','symbol','place',label,{layout:text})]}};
+const map=new maplibregl.Map({container:'map',style:style(),center:A,zoom:11,pitch:45,maxPitch:72,attributionControl:false});
+map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');
+for(const e of['mousedown','touchstart'])map.on(e,()=>{follow=false;$('follow').textContent='Follow';$('list').hidden=true});
+map.on('click',e=>{const h=hits.find(h=>Math.hypot(h[0]-e.point.x,h[1]-e.point.y)<34);if(h){pick(h[2]);navigator.vibrate?.(8)}});
+function enter(){live=true;$('ask').hidden=true;$('dock').hidden=false;map.flyTo({center:ll(me.x,me.y),zoom:16,pitch:58,bearing:-20,duration:calm?0:2800})}
+const fail=t=>$('why').textContent=t;
+$('demo').onclick=()=>{navigator.geolocation?.clearWatch(wid);enter()};
+$('allow').onclick=()=>{if(!isSecureContext||!navigator.geolocation)return fail('Location only works on an https or localhost address.');fail('Waiting for your location…');navigator.geolocation.clearWatch(wid);
+wid=navigator.geolocation.watchPosition(({coords:c})=>{if(!live)A=[c.longitude,c.latitude];me={x:(c.longitude-A[0])*kx(),y:(A[1]-c.latitude)*110540,acc:c.accuracy,h:c.heading};if(!live)enter()},e=>{if(!live)fail(e.code==1?'Location is blocked. Allow it in your browser’s site settings, then try again.':'No location fix yet. Check that location is on, then try again.')},{enableHighAccuracy:true,timeout:15000})};
+$('ahead').oninput=e=>{ahead=+e.target.value;$('when').textContent=ahead?'In '+Math.ceil(ahead)+' min':'Now';$('hint').textContent=ahead?'Estimated positions':'Drag to look ahead'};
+$('x').onclick=()=>{sel=meet=null;$('card').hidden=true};
+$('meet').onclick=()=>{const q=pos(sel,performance.now()/1000+ahead*60);follow=false;meet={x:(q.x+me.x)/2,y:(q.y+me.y)/2};map.fitBounds(new maplibregl.LngLatBounds().extend(ll(me.x,me.y)).extend(ll(q.x,q.y)),{padding:{top:120,bottom:320,left:60,right:60},pitch:45,maxZoom:16.5})};
+$('follow').onclick=e=>{follow=!follow;e.target.textContent=follow?'Following':'Follow'};
+$('north').onclick=()=>map.easeTo({bearing:0});
+$('tilt').onclick=e=>{const flat=map.getPitch()>5;map.easeTo({pitch:flat?0:58});e.target.textContent=flat?'3D':'2D'};
+$('me').onclick=()=>{follow=false;map.flyTo({center:ll(me.x,me.y),zoom:16})};
+$('style').onclick=()=>{document.body.dataset.m=M[mi=(mi+1)%3];map.setStyle(style())};
+$('who').onclick=()=>{const l=$('list');l.hidden=!l.hidden;l.textContent='';P.forEach(p=>{const b=document.createElement('button');b.innerHTML=`<b style="color:${p.c}">${p.n}</b><small>${p.mode}, ${fm(dist(pos(p,performance.now()/1000)))}</small>`;b.onclick=()=>pick(p);l.append(b)})};
+const seg=(id,f)=>[...$(id).children].forEach((b,i)=>b.onclick=()=>{[...$(id).children].forEach(o=>o.setAttribute('aria-pressed',o==b));f(i,b);navigator.vibrate?.(8)});
+let ended=0;seg('seg',i=>{mode=i;if(i<2&&!left){left=3599;ended=0;clock()}});seg('dur',(i,b)=>{left=+b.dataset.s||-1;clock()});
+function clock(){$('share').textContent=left<0?'Live':left==0?'Share':(left>=3600?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0'):Math.floor(left/60))+':'+String(left%60).padStart(2,'0')}
+setInterval(()=>{if(live&&left>0){if(!--left)stop();clock()}},1000);
+function stop(){ended=1;left=0;mode=2;[...$('seg').children].forEach((o,i)=>o.setAttribute('aria-pressed',i==2));clock()}
+$('share').onclick=()=>{$('sheet').hidden=false;$('msg').textContent=''};$('shut').onclick=()=>$('sheet').hidden=true;
+$('end').onclick=()=>{stop();$('msg').textContent='Sharing ended. Pick a duration to start again.'};
+$('copy').onclick=async()=>{const u='https://drift.example/j/k7Qx';try{await navigator.clipboard.writeText(u);$('msg').textContent='Link copied'}catch{$('msg').textContent=u}};
+$('dur').addEventListener('click',()=>{if(ended){ended=0;$('seg').children[0].click()}});
+requestAnimationFrame(frame);
+</script></body></html>
