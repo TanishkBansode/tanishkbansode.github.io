@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanishk Bansode</title>
-<meta name="description" content="Tanishk Bansode builds machine learning systems and ships them: a self-play UNO agent that runs in the browser, a point-in-time pipeline over SEC filings, and benchmarking tools that report uncertainty instead of guessing.">
+<meta name="description" content="Tanishk Bansode builds RL agents, data pipelines, and benchmarking tools. Most run locally without a server.">
 <link rel="canonical" href="https://tanishkbansode.github.io/">
-<meta name="theme-color" content="#0a0b0d">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141918">
+<meta name="color-scheme" content="light">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tanishkbansode.github.io/">
 <meta property="og:title" content="Tanishk Bansode">
-<meta property="og:description" content="Machine learning systems, shipped. A self-play UNO agent in the browser, a point-in-time pipeline over SEC filings, and benchmarking tools that report uncertainty.">
+<meta property="og:description" content="RL agents, data pipelines, and benchmarking tools. Most run locally without a server.">
 
 <link rel="icon" href="favicon1.ico" type="image/x-icon">
-<link rel="preload" href="assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3R5Y1SD3MR"></script>
@@ -30,7 +31,7 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="wrap topbar-in">
+  <div class="frame topbar-in">
     <a class="mark" href="./">Tanishk Bansode</a>
     <nav class="nav" aria-label="Sections">
       <a href="#work">Work</a>
@@ -42,30 +43,131 @@
 </header>
 
 <main id="main">
-  <section class="wrap hero" aria-labelledby="name">
-    <p class="eyebrow">Pune, India &middot; B.Tech Computer Engineering, I&sup2;IT &middot; 2026&ndash;2030</p>
-    <h1 id="name">Tanishk Bansode</h1>
-    <p class="lede">I build machine learning systems and then ship them somewhere you can actually run them. A self-play UNO agent that plays you in a browser tab, a point-in-time research pipeline over SEC filings, and a benchmarking tool that says <em>inconclusive</em> when it cannot tell two implementations apart.</p>
-    <p class="status"><span class="dot" aria-hidden="true"></span>Open to ML research and engineering internships.</p>
-    <ul class="links">
-      <li><a href="https://github.com/TanishkBansode">GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/tanishkbansode/">LinkedIn</a></li>
-      <li><a href="https://x.com/TanishkBansode">X</a></li>
-      <li><a href="mailto:bansodetanishk@gmail.com">bansodetanishk@gmail.com</a></li>
-    </ul>
+  <section class="hero-stage" id="hero-stage" aria-labelledby="name">
+    <div class="hero-copy-box" id="hero-copy-box">
+      <p class="hero-meta">Pune, India. B.Tech Computer Engineering, I&sup2;IT (2026&ndash;2030).</p>
+      <h1 id="name">Tanishk Bansode</h1>
+      <p class="hero-lede">I build RL agents, data pipelines, and benchmarking tools. Most run without a server.</p>
+      <p class="hero-status">Open to ML research and engineering internships.</p>
+      <ul class="hero-links">
+        <li><a href="https://github.com/TanishkBansode">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/tanishkbansode/">LinkedIn</a></li>
+        <li><a href="https://x.com/TanishkBansode">X</a></li>
+        <li><a href="mailto:bansodetanishk@gmail.com">bansodetanishk@gmail.com</a></li>
+      </ul>
+    </div>
+    <div class="hero-transect-wrap">
+      <canvas id="hero-fire-canvas" class="hero-fire-canvas" tabindex="0" aria-label="Interactive Drossel-Schwabl forest fire grid surrounding the hero clearing. Click any green square tree to ignite it, or press Enter while focused to strike a random tree."></canvas>
+    </div>
   </section>
 
-  <section class="wrap" id="work" aria-labelledby="work-h">
-    <div class="sechead">
+  <section class="ledger" aria-label="Forest fire simulation telemetry">
+    <div class="frame ledger-in">
+      <div class="ledger-plot-wrap">
+        <canvas id="ledger-plot-canvas" role="img" aria-label="Compact log-log distribution plot of burned cluster sizes P(s) versus s."></canvas>
+      </div>
+      <dl class="ledger-readouts">
+        <div><dt>trees</dt><dd id="l-trees">&mdash;</dd></div>
+        <div><dt>density</dt><dd id="l-density">&mdash;</dd></div>
+        <div><dt>fires</dt><dd id="l-fires">&mdash;</dd></div>
+        <div><dt>largest</dt><dd id="l-max">&mdash;</dd></div>
+        <div><dt>&tau;</dt><dd id="l-tau">&mdash;</dd></div>
+        <div><dt>R&sup2;</dt><dd id="l-r2">&mdash;</dd></div>
+      </dl>
+      <div class="ledger-actions">
+        <button type="button" class="btn btn-strike" id="btn-strike">Strike</button>
+        <button type="button" class="btn" id="btn-toggle">Pause</button>
+        <button type="button" class="btn" id="btn-lab" aria-expanded="false" aria-controls="lab-drawer">Lab &#9662;</button>
+        <a class="btn" href="forestfire/">Fullscreen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-drawer" id="lab-drawer" aria-label="Forest fire simulation controls" hidden>
+    <div class="frame lab-drawer-in">
+      <div class="lab-drawer-grid">
+        <div>
+          <div class="lab-plot-large">
+            <canvas id="drawer-plot-canvas" role="img" aria-label="Log-log plot of fire cluster size probability density P(s) versus cluster size s."></canvas>
+          </div>
+          <p class="lab-note">Live Drossel&ndash;Schwabl model. Each step picks one cell to grow a tree (<code>p</code>) and one for lightning (<code>f</code>). Fires spread to 8-connected neighbours; the hero clearing is a fixed firebreak on the same grid. OLS fit omits single-count bins and the tail (&gt; 50% of largest burn), shown hollow.</p>
+        </div>
+        <div class="lab-pane">
+          <div>
+            <h2 class="lab-pane-title">Forest Fire parameters</h2>
+            <p class="lab-pane-copy">Source: <a href="https://github.com/TanishkBansode/forestfire">TanishkBansode/forestfire</a>. Click any green square in the hero to ignite it.</p>
+          </div>
+          <div class="lab-sliders">
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <label for="ff-p">Growth p</label>
+                <output id="ff-p-out" for="ff-p">0.0100</output>
+              </div>
+              <input id="ff-p" type="range" min="0.002" max="0.05" step="0.001" value="0.01">
+            </div>
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <label for="ff-f">Lightning f</label>
+                <output id="ff-f-out" for="ff-f">1.00e-5</output>
+              </div>
+              <input id="ff-f" type="range" min="-5.7" max="-3.3" step="0.05" value="-5">
+            </div>
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <label for="ff-speed">Steps / frame</label>
+                <output id="ff-speed-out" for="ff-speed">2,500</output>
+              </div>
+              <input id="ff-speed" type="range" min="250" max="15000" step="250" value="2500">
+            </div>
+          </div>
+          <div class="lab-control-row">
+            <button type="button" class="btn" id="ff-fastfwd">+100 fires</button>
+            <button type="button" class="btn" id="ff-instant" aria-pressed="false">Instant fires</button>
+            <button type="button" class="btn" id="ff-reset">Reset empty</button>
+            <form class="seed-form" id="ff-seed-form">
+              <label for="ff-seed">Seed</label>
+              <input id="ff-seed" type="text" value="42" maxlength="32" spellcheck="false" autocomplete="off">
+              <button type="submit" class="btn">Apply</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <details class="bin-details" id="ff-details">
+        <summary>View log-binned cluster table</summary>
+        <div class="bin-table-wrap">
+          <table class="bin-table">
+            <caption>Fire-size histogram (bin base 1.5, normalised density P(s))</caption>
+            <thead>
+              <tr>
+                <th scope="col">Size range s</th>
+                <th scope="col">Mean s</th>
+                <th scope="col">Fires</th>
+                <th scope="col">P(s)</th>
+                <th scope="col">In fit</th>
+              </tr>
+            </thead>
+            <tbody id="ff-bin-body">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);">Open to inspect current bins.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <span class="sr-only" aria-live="polite" id="ff-announce"></span>
+
+  <section class="frame section" id="work" aria-labelledby="work-h">
+    <div class="section-head">
       <h2 id="work-h">Selected work</h2>
-      <span class="count">six projects</span>
+      <span class="section-count">6 projects</span>
     </div>
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">01</span>
         <h3 class="entry-title">Ataraxos-UNO</h3>
-        <p class="entry-when">Nov &ndash; Dec 2026</p>
+        <p class="entry-when">Nov&ndash;Dec 2026</p>
         <ul class="entry-links">
           <li><a href="https://tanishkbansode.github.io/uno-ataraxos/">Play it</a></li>
           <li><a href="https://github.com/TanishkBansode/uno-ataraxos">Source</a></li>
@@ -73,19 +175,19 @@
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">A self-play reinforcement learning agent for 1v1 UNO, running entirely in the browser.</p>
-        <p>The agent is two networks. A 2.24M-parameter policy trained for 100M self-play steps on a vectorised C++ engine, with the turn-order handling that non-alternating Skip and Reverse actually require. Behind it, a 2.42M-parameter autoregressive belief network that models the opponent's hidden hand as a multiset, with exact card bounds after a reshuffle and a mask that rules out dead ends. It beats the analytic hypergeometric prior by 1.19 nats per hand on held-out deals, which is the difference between "probably red" and a distribution worth searching over.</p>
-        <p>Inference runs in a Web Worker: 17.8 MB of ONNX weights on WebGPU, a WASM fallback, no server. The export is checked against PyTorch on 100/100 argmax decisions, and the browser rollout code against the C++ training engine on 4,000/4,000 steps. Toggle X-Ray mid-match to see the distribution it has inferred over your cards.</p>
+        <p class="entry-lede">Self-play RL agent for 1v1 UNO running in the browser.</p>
+        <p>Two networks: a 2.24M-parameter policy trained for 100M steps in a vectorised C++ engine (handling non-alternating Skip and Reverse turns), and a 2.42M-parameter autoregressive belief model over the opponent's hidden hand with exact post-reshuffle bounds. Beats the analytic hypergeometric prior by 1.19 nats/hand on held-out deals.</p>
+        <p>Runs in a Web Worker using 17.8 MB of ONNX weights (WebGPU with WASM fallback, no server). Matches PyTorch on 100/100 argmax checks and the C++ engine on 4,000/4,000 rollout steps. X-Ray displays live inferred hand probabilities.</p>
         <dl class="stats">
           <div><dt>vs random</dt><dd>98.6%</dd></div>
           <div><dt>vs greedy</dt><dd>72.3%</dd></div>
           <div><dt>vs expert heuristic</dt><dd>64.5%</dd></div>
           <div><dt>belief vs prior</dt><dd>+1.19 nats</dd></div>
         </dl>
-        <p class="fineprint">Win rates on mirrored duplicate decks, 250 to 500 games per opponent, so deal variance cancels out.</p>
-        <figure>
-          <a href="assets/img/ataraxos.png" target="_blank" rel="noopener"><img src="assets/img/ataraxos.png" width="1400" height="875" alt="A game of UNO in the browser with the X-Ray panel open, showing the probability the agent assigns to each colour and draw card in the player's hand."></a>
-          <figcaption>X-Ray open during a live match: the probabilities it puts on each colour and draw card in your hand, updated after every turn.</figcaption>
+        <p class="fineprint">Mirrored duplicate decks, 250&ndash;500 games per opponent.</p>
+        <figure class="plate">
+          <a href="assets/img/ataraxos.png" target="_blank" rel="noopener"><img src="assets/img/ataraxos.png" width="1400" height="875" alt="A live browser game of UNO with the X-Ray overlay showing the agent's inferred probabilities for each colour and draw card in the player's hand."></a>
+          <figcaption>Fig. 1. Live X-Ray overlay showing inferred probabilities for each colour and draw card in your hand.</figcaption>
         </figure>
         <ul class="stack">
           <li>Python</li>
@@ -99,19 +201,18 @@
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">02</span>
         <h3 class="entry-title">BubbleWatch</h3>
-        <p class="entry-when">Aug &ndash; Dec 2026</p>
+        <p class="entry-when">Aug&ndash;Dec 2026</p>
         <ul class="entry-links">
           <li><a href="https://tanishkbansode.github.io/bubblewatch/">Live site</a></li>
           <li><a href="https://github.com/TanishkBansode/bubblewatch">Source</a></li>
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">A point-in-time research pipeline over SEC filings, credit spreads and macro data, plus the econometrics to test what comes out of it.</p>
-        <p>It ingests 10-Q and 10-K XBRL for six hyperscalers, de-accumulates the year-to-date cash-flow figures, and exposes a filing only after its public filing date. That rule is the whole design: a backtest that can read a filing early will find returns nobody could have earned. Alongside the fundamentals it pulls FRED credit series, equity and volatility data, and arXiv and Hacker News activity as a research-velocity signal.</p>
-        <p>The analysis is the part worth arguing about. GSADF and BSADF explosive-bubble tests with wild-bootstrap critical values, LPPLS fits with a damping condition and residual-stationarity scoring, and a forward-filtered HMM computed in log space inside expanding refit blocks so nothing smooths backwards. Forecasts are scored with purged walk-forward cross-validation, Murphy Brier decomposition, Diebold-Mariano and Pesaran-Timmermann tests, and a Deflated Sharpe ratio against 10 bps of trading cost.</p>
-        <p>It runs as one pipeline: ingest, econometrics, models, backtest, then a static site generated from the resulting data lake.</p>
+        <p class="entry-lede">Point-in-time SEC, credit, and macro pipeline with econometric bubble tests.</p>
+        <p>Ingests 10-Q/10-K XBRL for six hyperscalers, de-accumulates YTD cash flows, and gates each filing behind its public release date to prevent look-ahead leakage. Pairs fundamentals with FRED credit series, equity/volatility data, and arXiv/HN volume.</p>
+        <p>Runs GSADF/BSADF bubble tests (wild-bootstrap critical values), damped LPPLS fits with residual-stationarity scoring, and a log-space forward-filtered HMM inside expanding refit blocks. Evaluated with purged walk-forward CV, Murphy Brier decomposition, Diebold&ndash;Mariano and Pesaran&ndash;Timmermann tests, and Deflated Sharpe at 10 bps cost.</p>
+        <p>One pipeline: ingest, econometrics, models, backtest, static site.</p>
         <dl class="stats">
           <div><dt>hyperscalers</dt><dd>6</dd></div>
           <div><dt>forecast models</dt><dd>4</dd></div>
@@ -130,7 +231,6 @@
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">03</span>
         <h3 class="entry-title">LeetBench</h3>
         <p class="entry-when">Dec 2026</p>
         <ul class="entry-links">
@@ -138,9 +238,9 @@
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">A benchmarking CLI for LeetCode solutions that reports what it can measure and refuses to guess the rest.</p>
-        <p>Drop in an unmodified <code>Solution</code> file and a small config that generates inputs. LeetBench runs it across six input strata (random, sorted, reversed, repeated, degenerate, adversarial) over six data structures, clones the arguments so nothing leaks between samples, keeps generation, validation and tracing outside the timed window, then fits a scaling model over the results.</p>
-        <p>Every timed sample runs in its own subprocess with a <code>SIGKILL</code> timeout, so a quadratic solution on a large input kills a worker instead of hanging the run. Comparison mode differentially tests two implementations before interleaving A/B and B/A rounds. It prints <em>inconclusive</em> when the sizes, the noise, or the 41.67 ns timer tick on Apple Silicon cannot separate two results, which is the answer most micro-benchmarks quietly avoid giving.</p>
+        <p class="entry-lede">Zero-dependency Python CLI for benchmarking LeetCode solutions.</p>
+        <p>Takes an unmodified <code>Solution</code> file and an input config. Runs six strata (random, sorted, reversed, repeated, degenerate, adversarial) across six data structures, clones arguments between samples, excludes setup and tracing from timing, and fits a scaling model.</p>
+        <p>Each sample runs in a subprocess with a <code>SIGKILL</code> timeout. Comparison mode checks functional equivalence before interleaved A/B and B/A rounds, and prints <em>inconclusive</em> when sample size, variance, or Apple Silicon's 41.67 ns timer tick cannot separate two runs.</p>
         <dl class="stats">
           <div><dt>runtime dependencies</dt><dd>0</dd></div>
           <div><dt>input strata</dt><dd>6</dd></div>
@@ -156,7 +256,6 @@
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">04</span>
         <h3 class="entry-title">TSP-Laya</h3>
         <p class="entry-when">Oct 2026</p>
         <ul class="entry-links">
@@ -164,18 +263,18 @@
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">Fine-tuning a decision model to construct Travelling Salesman tours, one city at a time.</p>
-        <p>Laya is a ModernBERT-large decision model trained on calibrated decisions. I taught it to pick the next city, and gave it seven scale-invariant spatial features to work with: nearest-neighbour rank, normalised distance, incoming-direction cosine, distance to the unvisited cluster centroid, two-step lookahead, distance back to the depot, raw step length. Eight candidate slots cover 99.9% of LKH's optimal next choices, which keeps the action space small enough for a model with no spatial prior.</p>
-        <p>Benchmarked on 50 held-out graphs from 20 to 500 cities against LKH and nearest-neighbour, reported by size band rather than as one aggregate number, because the aggregate hides the part that matters: the gap widens as the instance grows. I tried to get it to learn 2-opt and it failed outright. That is the next experiment, not a result.</p>
+        <p class="entry-lede">Fine-tuned ModernBERT-large decision model for sequential TSP tour construction.</p>
+        <p>Picks the next city using seven scale-invariant features: nearest-neighbour rank, normalised distance, incoming-direction cosine, distance to unvisited centroid, two-step lookahead, distance to depot, and raw step length. Eight candidates cover 99.9% of LKH's optimal moves.</p>
+        <p>Tested on 50 held-out graphs (20&ndash;500 cities) against LKH and nearest-neighbour, broken out by size band so scaling drift stays visible. Fine-tuning it to learn 2-opt failed.</p>
         <dl class="stats">
           <div><dt>gap vs LKH</dt><dd>+23.8%</dd></div>
           <div><dt>with 2-opt</dt><dd>+10.9%</dd></div>
           <div><dt>per decision</dt><dd>35 ms</dd></div>
-          <div><dt>held-out graphs</dt><dd>20&ndash;500 cities</dd></div>
+          <div><dt>held-out graphs</dt><dd>20&ndash;500</dd></div>
         </dl>
-        <figure>
-          <a href="assets/img/tsp-laya.png" target="_blank" rel="noopener"><img src="assets/img/tsp-laya.png" width="1400" height="531" alt="Two charts. The left one compares the optimality gap of base Laya, fine-tuned Laya and fine-tuned Laya with 2-opt across four size bands. The right one shows first-step decision accuracy rising from 3.6% for base Laya to 85.5% after calibrated fine-tuning."></a>
-          <figcaption>Held-out benchmark, 50 graphs. Tour construction on the left; the same tours after 2-opt on the right.</figcaption>
+        <figure class="plate">
+          <a href="assets/img/tsp-laya.png" target="_blank" rel="noopener"><img src="assets/img/tsp-laya.png" width="1400" height="531" alt="Two charts. Left: optimality gap against LKH across Small, Medium, Large, X-Large and Overall bands for non-fine-tuned Laya, fine-tuned Laya (RLCD), and fine-tuned Laya with 2-opt. Right: held-out top-1 decision accuracy rising from 3.8% (loss 14.95) for base Laya to 54.0% (loss 1.47) at epoch 1 and 85.5% (loss 0.48) for final RLCD."></a>
+          <figcaption>Fig. 2. 50 held-out graphs. Left: optimality gap vs LKH by size band. Right: top-1 decision accuracy from 3.8% (base) to 54.0% (epoch 1) to 85.5% (final RLCD).</figcaption>
         </figure>
         <ul class="stack">
           <li>PyTorch</li>
@@ -188,17 +287,16 @@
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">05</span>
         <h3 class="entry-title">DPP Papers</h3>
-        <p class="entry-when">Feb &ndash; Dec 2026</p>
+        <p class="entry-when">Feb&ndash;Dec 2026</p>
         <ul class="entry-links">
           <li><a href="https://github.com/TanishkBansode/dpp-quiz-generator">Source</a></li>
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">Turns scanned problem sheets into timed, exam-style practice tests.</p>
-        <p>NTA-style test mode with configurable marking schemes, a five-state question palette, mark-for-review, resume after closing the tab, and a review dashboard that can retry only the questions you got wrong. Solutions are generated per question and rendered in LaTeX, with the model and prompt recorded next to each answer so a student can see where the explanation came from.</p>
-        <p>The admin side took most of the work. HMAC-signed <code>HttpOnly</code> session cookies, timing-safe password comparison, CSRF and Origin validation on every mutating route, chunked PDF upload with a draft preview, and answer-key conflict detection before a paper can publish. Firestore is reached through a scoped service account over REST so the security rules can stay default-deny.</p>
+        <p class="entry-lede">Converts scanned problem sheets into timed NTA-style exams.</p>
+        <p>Configurable marking schemes, five-state question palette, mark-for-review, tab-close resume, and wrong-only retries. Per-question LaTeX solutions store the generating model and prompt.</p>
+        <p>Admin backend uses HMAC-signed <code>HttpOnly</code> cookies, timing-safe password checks, CSRF/Origin guards, chunked PDF uploads with draft preview, and answer-key conflict checks. Firestore runs behind a scoped REST service account with default-deny rules.</p>
         <ul class="stack">
           <li>TypeScript</li>
           <li>Next.js</li>
@@ -211,7 +309,6 @@
 
     <article class="entry">
       <div class="rail">
-        <span class="idx">06</span>
         <h3 class="entry-title">VibeCam</h3>
         <p class="entry-when">Dec 2026</p>
         <ul class="entry-links">
@@ -219,9 +316,9 @@
         </ul>
       </div>
       <div class="body">
-        <p class="entry-lede">A real-time stylised camera for Apple Silicon, in Swift, Metal and Core ML.</p>
-        <p>The frame never leaves the GPU. Vision landmarks, a 19-class face-parsing model and person segmentation all run on the same buffer that gets rendered, which is why the outline does not lag behind your face when you move. The face parse is a 64&times;64 logit tensor upsampled on the GPU: 1.82 ms median, 8.9&times; faster than running the full-resolution mask.</p>
-        <p>Colour work happens in OKLab against 32-colour palettes, with temporal hysteresis so the palette does not flicker between frames, and a selective-outline pass that expands edges without swallowing detail. Frames go to OBS over Syphon with no copies in between, and closing the preview window drops rendering to the menu bar while the stream keeps running. All of it on a fanless 16 GB MacBook Air, next to OBS and a browser.</p>
+        <p class="entry-lede">Real-time stylised camera for Apple Silicon in Swift, Metal, and Core ML.</p>
+        <p>Vision landmarks, 19-class face parsing, and person segmentation run on the render buffer with no CPU round-trip. GPU-upsampling a 64&times;64 logit tensor parses faces in 1.82 ms median (8.9&times; faster than full-resolution).</p>
+        <p>Quantises in OKLab to 32-colour palettes with temporal hysteresis and selective edge expansion. Zero-copy Syphon output to OBS; closing the preview drops to the menu bar. Runs on a fanless 16 GB MacBook Air alongside OBS and a browser.</p>
         <dl class="stats">
           <div><dt>face parse</dt><dd>1.82 ms</dd></div>
           <div><dt>vs full-res mask</dt><dd>8.9&times; faster</dd></div>
@@ -238,84 +335,79 @@
     </article>
   </section>
 
-  <section class="wrap" id="also" aria-labelledby="also-h">
-    <div class="sechead">
+  <section class="frame section" id="also" aria-labelledby="also-h">
+    <div class="section-head">
       <h2 id="also-h">Also built</h2>
-      <span class="count">smaller things</span>
+      <span class="section-count">9 repositories</span>
     </div>
     <ul class="grid-list">
       <li>
         <h3>uno-gym</h3>
-        <p>A pure-Python 1v1 UNO environment with Gymnasium support, a 61-action masked space, and about 2,000 complete games per second. The engine the agent above was trained on.</p>
+        <p>Pure-Python 1v1 UNO Gymnasium environment. 61 masked actions, ~2,000 games/s.</p>
         <p class="mini-links"><a href="https://github.com/TanishkBansode/uno-gym">Source</a></p>
       </li>
       <li>
         <h3>YouTubeZen</h3>
-        <p>An installable web app that plays YouTube with no recommendations, no comments, no Shorts. Keyless, through Invidious and Piped with automatic failover.</p>
+        <p>Installable YouTube web app without recommendations, comments, or Shorts. Keyless Invidious/Piped failover.</p>
         <p class="mini-links"><a href="https://tanishkbansode.github.io/YouTubeZen/">Live</a><a href="https://github.com/TanishkBansode/YouTubeZen">Source</a></p>
       </li>
       <li>
         <h3>Right2Comment</h3>
-        <p>A Firefox extension that opens a comment thread next to any YouTube video, stored on its own server instead of YouTube's. Published on Mozilla Add-ons.</p>
+        <p>Firefox extension adding self-hosted comment threads to YouTube videos. Published on Mozilla Add-ons.</p>
         <p class="mini-links"><a href="https://addons.mozilla.org/en-US/firefox/addon/right2comment/">Add-on</a><a href="https://github.com/TanishkBansode/right2comment">Source</a></p>
       </li>
       <li>
         <h3>EmojiSearch</h3>
-        <p>Describe an emoji and find it: sentence-transformer embeddings over a FAISS index, with a CLI and a hosted demo.</p>
+        <p>Semantic emoji search using sentence-transformer embeddings and FAISS. CLI and hosted demo.</p>
         <p class="mini-links"><a href="https://huggingface.co/spaces/TanishkB/emojisearch">Demo</a><a href="https://github.com/TanishkBansode/emojisearch">Source</a></p>
       </li>
       <li>
         <h3>Wangchuk Tracker</h3>
-        <p>FastAPI and Turso news tracker that filters, deduplicates and summarises coverage of Sonam Wangchuk, refreshing hourly on GitHub Actions.</p>
+        <p>FastAPI + Turso news tracker that filters, deduplicates, and summarises coverage hourly on GitHub Actions.</p>
         <p class="mini-links"><a href="https://github.com/TanishkBansode/wangchuk-tracker">Source</a></p>
       </li>
       <li>
         <h3>3D Viewer</h3>
-        <p>Drop a <code>.stl</code> or <code>.glb</code> into the browser and orbit it. Three.js, a single file.</p>
+        <p>Single-file Three.js browser viewer for local <code>.stl</code> and <code>.glb</code> meshes.</p>
         <p class="mini-links"><a href="https://tanishkbansode.github.io/3dviewer/">Live</a><a href="https://github.com/TanishkBansode/3dviewer">Source</a></p>
       </li>
       <li>
-        <h3>Forest Fire</h3>
-        <p>A cellular automaton on a grid of trees, written to watch the cluster sizes come out power-law distributed.</p>
-        <p class="mini-links"><a href="https://github.com/TanishkBansode/forestfire">Source</a></p>
-      </li>
-      <li>
         <h3>Unicode Emoji Dataset</h3>
-        <p>A reproducible Emoji 18.0 dataset with CLDR 49 English names, keywords and generated descriptions.</p>
+        <p>Reproducible Emoji 18.0 dataset with CLDR 49 names, keywords, and descriptions.</p>
         <p class="mini-links"><a href="https://github.com/TanishkBansode/unicode-emoji-dataset">Source</a></p>
       </li>
       <li>
         <h3>Smartish Lamp</h3>
-        <p>An ESP32 driving a relay over BLE, with a Flutter app for the phone side.</p>
+        <p>ESP32 BLE relay controller with a Flutter companion app.</p>
         <p class="mini-links"><a href="https://github.com/TanishkBansode/smartish_lamp">Source</a></p>
       </li>
       <li>
         <h3>NFC Navigation</h3>
-        <p>Tap a tag, get the floor plan. Built for the ground floor of my college building.</p>
+        <p>NFC-tag floor plan viewer for the ground floor of I&sup2;IT.</p>
         <p class="mini-links"><a href="https://tanishkbansode.github.io/nfc-ins/">Live</a></p>
       </li>
     </ul>
   </section>
 
-  <section class="wrap" id="reading" aria-labelledby="reading-h">
-    <div class="sechead">
+  <section class="frame section" id="reading" aria-labelledby="reading-h">
+    <div class="section-head">
       <h2 id="reading-h">Reading</h2>
     </div>
-    <p class="reading-intro">This domain started as a reading list, and I kept it. What I have read is on one page; a few of the short essays I go back to are hosted here as PDFs.</p>
+    <p class="reading-intro">Short essays (PDF) and a dated reading log.</p>
     <ul class="reading-list">
-      <li><a href="myreadings.html">Everything I have read</a><span class="note">chronological, with dates</span></li>
+      <li><a href="myreadings.html">Everything I have read</a><span class="note">dated log</span></li>
       <li><a href="books/book1.pdf">Why Socialism?</a><span class="note">Albert Einstein</span></li>
       <li><a href="books/book2.pdf">Communal Riots and their Solutions</a><span class="note">Bhagat Singh</span></li>
       <li><a href="books/book3.pdf">The World As I See It</a><span class="note">Albert Einstein</span></li>
     </ul>
   </section>
 
-  <section class="wrap contact" id="contact" aria-labelledby="contact-h">
-    <div class="sechead">
+  <section class="frame section contact" id="contact" aria-labelledby="contact-h">
+    <div class="section-head">
       <h2 id="contact-h">Contact</h2>
     </div>
-    <p>Email is the fastest way to reach me. I answer everything that is not a recruiter template.</p>
-    <ul class="links">
+    <p>Email is fastest.</p>
+    <ul class="hero-links">
       <li><a href="mailto:bansodetanishk@gmail.com">bansodetanishk@gmail.com</a></li>
       <li><a href="https://github.com/TanishkBansode">GitHub</a></li>
       <li><a href="https://www.linkedin.com/in/tanishkbansode/">LinkedIn</a></li>
@@ -325,9 +417,432 @@
   </section>
 </main>
 
-<footer class="wrap foot">
+<footer class="frame foot">
   <p>&copy; 2026 Tanishk Bansode</p>
-  <p>Hand-written HTML and CSS. No framework, no build step.</p>
+  <p><a href="https://github.com/TanishkBansode/tanishkbansode.github.io">Source</a></p>
 </footer>
+
+<script src="assets/forestfire.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  if (!window.ForestFire) return;
+
+  var heroStage = document.getElementById('hero-stage');
+  var heroCopy = document.getElementById('hero-copy-box');
+  var heroCanvas = document.getElementById('hero-fire-canvas');
+  var ledgerPlot = document.getElementById('ledger-plot-canvas');
+  var drawerPlot = document.getElementById('drawer-plot-canvas');
+  var labDrawer = document.getElementById('lab-drawer');
+  var announceEl = document.getElementById('ff-announce');
+
+  var lTrees = document.getElementById('l-trees');
+  var lDensity = document.getElementById('l-density');
+  var lFires = document.getElementById('l-fires');
+  var lMax = document.getElementById('l-max');
+  var lTau = document.getElementById('l-tau');
+  var lR2 = document.getElementById('l-r2');
+
+  var btnStrike = document.getElementById('btn-strike');
+  var btnToggle = document.getElementById('btn-toggle');
+  var btnLab = document.getElementById('btn-lab');
+
+  var pSlider = document.getElementById('ff-p');
+  var pOut = document.getElementById('ff-p-out');
+  var fSlider = document.getElementById('ff-f');
+  var fOut = document.getElementById('ff-f-out');
+  var speedSlider = document.getElementById('ff-speed');
+  var speedOut = document.getElementById('ff-speed-out');
+  var fastFwdBtn = document.getElementById('ff-fastfwd');
+  var instantBtn = document.getElementById('ff-instant');
+  var resetBtn = document.getElementById('ff-reset');
+  var seedForm = document.getElementById('ff-seed-form');
+  var seedInput = document.getElementById('ff-seed');
+  var detailsEl = document.getElementById('ff-details');
+  var binBody = document.getElementById('ff-bin-body');
+
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var running = !prefersReduced;
+  var instantMode = false;
+  var heroVisible = true;
+  var tabVisible = !document.hidden;
+  var rafId = 0;
+  var tickCount = 0;
+  var heroHover = null;
+  var cachedBins = [];
+  var cachedFit = null;
+
+  var layout = {
+    desktop: true,
+    cellPx: 8,
+    viewCols: 180,
+    heroRows: 56,
+    apertureCols: 90,
+    apertureRows: 40
+  };
+
+  function measureLayout() {
+    var vw = heroStage.clientWidth || window.innerWidth;
+    var desktop = vw >= 1100;
+    var cellPx = desktop ? 8 : 6;
+    var viewCols = Math.max(desktop ? 136 : 48, Math.ceil(vw / cellPx));
+
+    if (desktop) {
+      var padLeft = Math.max(0, Math.round((vw - 1440) / 2));
+      var innerW = Math.min(vw, 1440);
+      var apertureInnerPx = Math.max(600, Math.min(720, Math.floor((innerW * 0.5) / cellPx) * cellPx));
+      var apertureRightPx = Math.ceil((padLeft + apertureInnerPx) / cellPx) * cellPx;
+      heroCopy.style.left = padLeft + 'px';
+      heroCopy.style.width = apertureInnerPx + 'px';
+      var neededH = Math.max(320, heroCopy.offsetHeight + 4);
+      var apertureRows = Math.ceil(neededH / cellPx);
+      var heroRows = apertureRows + 16; // 128px bottom full-width sweep
+      return {
+        desktop: true,
+        cellPx: cellPx,
+        viewCols: viewCols,
+        heroRows: heroRows,
+        apertureCols: Math.round(apertureRightPx / cellPx),
+        apertureRows: apertureRows
+      };
+    }
+
+    heroCopy.style.left = '';
+    heroCopy.style.width = '';
+    return {
+      desktop: false,
+      cellPx: cellPx,
+      viewCols: Math.max(48, Math.floor(vw / cellPx)),
+      heroRows: 26,
+      apertureCols: 0,
+      apertureRows: 0
+    };
+  }
+
+  function makeSim(nextLayout, preserveParams) {
+    var pVal = preserveParams ? parseFloat(pSlider.value) : 0.01;
+    var fVal = preserveParams ? Math.pow(10, parseFloat(fSlider.value)) : 0.00001;
+    var spVal = preserveParams ? parseInt(speedSlider.value, 10) : 2500;
+    var seedVal = preserveParams ? (seedInput.value.trim() || '42') : '42';
+    var simRows = Math.max(nextLayout.desktop ? 120 : 64, nextLayout.heroRows + 32);
+    var maskRect = nextLayout.desktop
+      ? { x0: 0, y0: 0, x1: nextLayout.apertureCols, y1: nextLayout.apertureRows }
+      : null;
+
+    return ForestFire.createSim({
+      cols: nextLayout.viewCols,
+      rows: simRows,
+      p: pVal,
+      f: fVal,
+      stepsPerFrame: spVal,
+      animateFires: !instantMode,
+      seed: seedVal,
+      palette: 'mineral',
+      maskRect: maskRect,
+      burnInFires: 80,
+      warmupFires: 220,
+      startWithActiveFire: true,
+      visibleRows: nextLayout.heroRows
+    });
+  }
+
+  layout = measureLayout();
+  var sim = makeSim(layout, false);
+
+  function announce(text) {
+    if (!announceEl) return;
+    announceEl.textContent = '';
+    window.setTimeout(function () { announceEl.textContent = text; }, 20);
+  }
+
+  function syncToggleUI() {
+    btnToggle.textContent = running ? 'Pause' : 'Play';
+  }
+
+  function updateBinTable(bins, fit, stats) {
+    if (!detailsEl || !detailsEl.open || !binBody) return;
+    if (!bins.length) {
+      binBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No fires logged yet.</td></tr>';
+      return;
+    }
+    var cutoff = stats.maxFire * 0.5;
+    binBody.innerHTML = bins.map(function (b) {
+      var range = b.min === b.max ? b.min.toLocaleString() : b.min.toLocaleString() + '–' + b.max.toLocaleString();
+      var inFit = fit && b.count >= 2 && b.meanSize < cutoff ? 'yes' : 'no';
+      return '<tr><td>' + range + '</td><td>' + b.meanSize.toFixed(1) + '</td><td>' + b.count.toLocaleString() + '</td><td>' + b.density.toExponential(2) + '</td><td>' + inFit + '</td></tr>';
+    }).join('');
+  }
+
+  function updatePlots(stats) {
+    ForestFire.drawPowerLawPlot(ledgerPlot, cachedBins, cachedFit, stats, { compact: true, palette: 'mineralBar' });
+    if (!labDrawer.hidden) {
+      ForestFire.drawPowerLawPlot(drawerPlot, cachedBins, cachedFit, stats, { compact: false, palette: 'mineral' });
+    }
+  }
+
+  function refreshStats(forcePlot) {
+    var stats = sim.getStats();
+    var dirty = sim.consumeStatsDirty();
+
+    lTrees.textContent = stats.trees.toLocaleString();
+    lDensity.textContent = (stats.density * 100).toFixed(1) + '%';
+    lFires.textContent = stats.fires.toLocaleString();
+    lMax.textContent = stats.maxFire > 0 ? stats.maxFire.toLocaleString() : '—';
+
+    if (dirty || forcePlot) {
+      cachedBins = sim.getLogBins(1.5);
+      cachedFit = sim.getPowerLawFit(cachedBins);
+      if (cachedFit) {
+        lTau.textContent = cachedFit.tau.toFixed(2);
+        lR2.textContent = cachedFit.r2.toFixed(3);
+        ledgerPlot.setAttribute('aria-label', 'Log-log plot of ' + stats.fires + ' fires, tau ' + cachedFit.tau.toFixed(2) + ', R squared ' + cachedFit.r2.toFixed(3) + '.');
+        drawerPlot.setAttribute('aria-label', 'Log-log plot of ' + stats.fires + ' logged fires. Fitted slope tau is ' + cachedFit.tau.toFixed(2) + ' with R squared ' + cachedFit.r2.toFixed(3) + '.');
+      } else {
+        lTau.textContent = stats.fires < 30 ? '…' : '—';
+        lR2.textContent = '—';
+        ledgerPlot.setAttribute('aria-label', 'Log-log plot sampling fire cluster sizes; fewer than 30 fires logged so far.');
+        drawerPlot.setAttribute('aria-label', 'Sampling fire cluster sizes; fewer than 30 fires or 5 valid bins.');
+      }
+      updatePlots(stats);
+      updateBinTable(cachedBins, cachedFit, stats);
+    }
+  }
+
+  function renderCanvases() {
+    if (heroVisible) {
+      sim.renderSlice(heroCanvas, {
+        cellPx: layout.cellPx,
+        startRow: 0,
+        cols: layout.viewCols,
+        rows: layout.heroRows,
+        hoverCell: heroHover
+      });
+    }
+  }
+
+  function schedule() {
+    if (!rafId && running && tabVisible && heroVisible) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+  }
+
+  function tick() {
+    rafId = 0;
+    if (!running || !tabVisible || !heroVisible) return;
+
+    sim.stepFrame();
+    renderCanvases();
+
+    tickCount++;
+    if (tickCount % 12 === 0) refreshStats(false);
+    schedule();
+  }
+
+  function setRunning(next) {
+    running = next;
+    syncToggleUI();
+    announce(running ? 'Simulation running.' : 'Simulation paused.');
+    if (running) schedule();
+    else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  heroCanvas.addEventListener('pointermove', function (e) {
+    var cell = sim.clientToCell(heroCanvas, e.clientX, e.clientY, layout.cellPx, 0);
+    heroHover = cell;
+    heroCanvas.style.cursor = sim.isMasked(cell.x, cell.y) ? 'default' : 'crosshair';
+    if (!running) renderCanvases();
+  });
+  heroCanvas.addEventListener('pointerleave', function () {
+    heroHover = null;
+    if (!running) renderCanvases();
+  });
+  heroCanvas.addEventListener('click', function (e) {
+    var cell = sim.clientToCell(heroCanvas, e.clientX, e.clientY, layout.cellPx, 0);
+    var res = sim.igniteAt(cell.x, cell.y);
+    if (res.hit === 'tree') {
+      if (!running) { sim.stepFrame(); sim.stepFrame(); }
+      announce('Lightning struck a tree.');
+    } else if (res.hit === 'empty' && !running) {
+      renderCanvases();
+      window.setTimeout(function () {
+        sim.stepFrame(); sim.stepFrame(); sim.stepFrame(); sim.stepFrame();
+        renderCanvases();
+      }, 140);
+      return;
+    }
+    renderCanvases();
+    refreshStats(false);
+  });
+  heroCanvas.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      sim.strikeRandom(layout.heroRows);
+      if (!running) { sim.stepFrame(); sim.stepFrame(); }
+      renderCanvases();
+      refreshStats(false);
+      announce('Lightning struck a random tree.');
+    }
+  });
+
+  btnStrike.addEventListener('click', function () {
+    sim.strikeRandom(layout.heroRows);
+    if (!running) { sim.stepFrame(); sim.stepFrame(); }
+    renderCanvases();
+    refreshStats(false);
+    announce('Lightning struck a random tree.');
+  });
+
+  btnToggle.addEventListener('click', function () {
+    setRunning(!running);
+  });
+
+  btnLab.addEventListener('click', function () {
+    var open = labDrawer.hidden;
+    labDrawer.hidden = !open;
+    btnLab.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btnLab.innerHTML = open ? 'Lab &#9652;' : 'Lab &#9662;';
+    if (open) {
+      ForestFire.drawPowerLawPlot(drawerPlot, cachedBins, cachedFit, sim.getStats(), { compact: false, palette: 'mineral' });
+      updateBinTable(cachedBins, cachedFit, sim.getStats());
+    }
+  });
+
+  fastFwdBtn.addEventListener('click', function () {
+    sim.advanceFires(100);
+    renderCanvases();
+    refreshStats(true);
+    announce('Advanced 100 fires.');
+  });
+
+  instantBtn.addEventListener('click', function () {
+    instantMode = !instantMode;
+    instantBtn.setAttribute('aria-pressed', instantMode ? 'true' : 'false');
+    sim.setParams({ animateFires: !instantMode });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    sim.reset({
+      seed: seedInput.value.trim() || '42',
+      p: parseFloat(pSlider.value),
+      f: Math.pow(10, parseFloat(fSlider.value)),
+      stepsPerFrame: parseInt(speedSlider.value, 10),
+      animateFires: !instantMode,
+      maskRect: layout.desktop
+        ? { x0: 0, y0: 0, x1: layout.apertureCols, y1: layout.apertureRows }
+        : null
+    });
+    renderCanvases();
+    refreshStats(true);
+    announce('Forest cleared and reset.');
+  });
+
+  seedForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nextSeed = seedInput.value.trim() || '42';
+    seedInput.value = nextSeed;
+    sim.reset({
+      seed: nextSeed,
+      p: parseFloat(pSlider.value),
+      f: Math.pow(10, parseFloat(fSlider.value)),
+      stepsPerFrame: parseInt(speedSlider.value, 10),
+      animateFires: !instantMode,
+      maskRect: layout.desktop
+        ? { x0: 0, y0: 0, x1: layout.apertureCols, y1: layout.apertureRows }
+        : null,
+      burnInFires: 80,
+      warmupFires: 220,
+      startWithActiveFire: true,
+      visibleRows: layout.heroRows
+    });
+    renderCanvases();
+    refreshStats(true);
+    announce('Applied seed ' + nextSeed + '.');
+  });
+
+  function syncPF() {
+    var pv = parseFloat(pSlider.value);
+    var maxLogF = Math.log10(pv / 10);
+    if (parseFloat(fSlider.value) > maxLogF) fSlider.value = maxLogF.toFixed(2);
+    var fv = Math.pow(10, parseFloat(fSlider.value));
+    pOut.textContent = pv.toFixed(4);
+    fOut.textContent = fv.toExponential(2);
+    sim.setParams({ p: pv, f: fv });
+  }
+
+  pSlider.addEventListener('input', syncPF);
+  fSlider.addEventListener('input', syncPF);
+  speedSlider.addEventListener('input', function () {
+    var sp = parseInt(speedSlider.value, 10);
+    speedOut.textContent = sp.toLocaleString();
+    sim.setParams({ stepsPerFrame: sp });
+  });
+
+  detailsEl.addEventListener('toggle', function () {
+    if (detailsEl.open) updateBinTable(cachedBins, cachedFit, sim.getStats());
+  });
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target === heroCanvas) heroVisible = entry.isIntersecting;
+      });
+      if (heroVisible) {
+        renderCanvases();
+        schedule();
+      } else if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }, { threshold: 0 });
+    io.observe(heroCanvas);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    tabVisible = !document.hidden;
+    if (tabVisible) schedule();
+    else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  });
+
+  var resizeRaf = 0;
+  function applyResize() {
+    resizeRaf = 0;
+    var next = measureLayout();
+    var modeChanged = next.desktop !== layout.desktop || next.cellPx !== layout.cellPx;
+    var grewCols = next.viewCols > sim.getCols();
+    var grewRows = (next.heroRows + 16) > sim.getRows();
+
+    layout = next;
+    if (modeChanged || grewCols || grewRows) {
+      sim = makeSim(layout, true);
+    } else if (layout.desktop) {
+      sim.applyMaskRect(0, 0, layout.apertureCols, layout.apertureRows);
+    }
+    renderCanvases();
+    refreshStats(true);
+  }
+
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function () {
+      if (!resizeRaf) resizeRaf = window.requestAnimationFrame(applyResize);
+    });
+    ro.observe(heroStage);
+    ro.observe(heroCopy);
+  } else {
+    window.addEventListener('resize', function () {
+      if (!resizeRaf) resizeRaf = window.requestAnimationFrame(applyResize);
+    });
+  }
+
+  syncToggleUI();
+  renderCanvases();
+  refreshStats(true);
+  if (running) schedule();
+});
+</script>
 </body>
 </html>

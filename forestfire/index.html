@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forest Fire — Drossel–Schwabl Simulation</title>
+<meta name="description" content="Fullscreen interactive Drossel–Schwabl forest fire cellular automaton with exact square tiles and live log-log power-law cluster distribution.">
+<meta name="theme-color" content="#f1f3f2">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon1.ico" type="image/x-icon">
+<style>
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-mono-500.woff2') format('woff2');
+}
+
+:root {
+  --bg: #f1f3f2;
+  --panel: rgba(241, 243, 242, 0.94);
+  --rule: #b6c0ba;
+  --rule-soft: #cfd6d2;
+  --ink: #141918;
+  --muted: #4c5854;
+  --accent: #28664b;
+  --ember: #d14124;
+  --ember-ink: #b8351b;
+  --sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body[data-theme="nocturne"],
+body[data-theme="classic"] {
+  --bg: #0a0b0d;
+  --panel: rgba(14, 16, 19, 0.90);
+  --rule: #343c44;
+  --rule-soft: #242a30;
+  --ink: #e4e7ea;
+  --muted: #9aa2ac;
+  --accent: #3ea373;
+  --ember: #e85d2a;
+  --ember-ink: #ff9a62;
+}
+
+body[data-theme="classic"] {
+  --bg: #1a1a1a;
+  --panel: rgba(26, 26, 26, 0.90);
+  --ember: #ffbf00;
+  --ember-ink: #ffd44d;
+  --accent: #3cb043;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#sim-canvas {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  cursor: crosshair;
+}
+
+.hud {
+  transition: opacity 0.2s ease;
+}
+
+body.ui-hidden .hud {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.bar {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.top-left {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  z-index: 4;
+}
+
+.top-left a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.top-left a:hover { color: var(--ink); }
+.top-left .title { color: var(--ink); font-weight: 500; }
+
+.bottom-left {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  z-index: 4;
+}
+
+.bottom-left strong { color: var(--ink); font-weight: 500; }
+
+.bottom-right {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px;
+  max-width: calc(100vw - 24px);
+  z-index: 4;
+}
+
+.btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rule-soft);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 6px 10px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--ink);
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn-strike {
+  border-color: var(--ember);
+  color: var(--ember-ink);
+}
+
+.btn-strike:hover {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #ffffff;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.plot-panel {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: min(360px, calc(100vw - 24px));
+  padding: 12px;
+  z-index: 5;
+}
+
+.plot-panel[hidden], .ctrl-panel[hidden] { display: none; }
+
+.plot-panel canvas {
+  display: block;
+  width: 100%;
+  height: 224px;
+  border: 1px solid var(--rule-soft);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ctrl-panel {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  z-index: 5;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.field-head output {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.seed-row input {
+  flex: 1 1 auto;
+  min-width: 80px;
+  min-height: 30px;
+  padding: 4px 8px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.hints {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 8px;
+}
+
+#restore-ui {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--panel);
+  border-color: var(--rule);
+}
+
+body.ui-hidden #restore-ui {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+
+body.ui-hidden #restore-ui:hover,
+body.ui-hidden #restore-ui:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .bottom-left { display: none; }
+}
+</style>
+</head>
+<body data-theme="mineral">
+<canvas id="sim-canvas" aria-label="Fullscreen Drossel-Schwabl forest fire simulation. Click any green square tree to ignite it."></canvas>
+
+<header class="top-left bar hud">
+  <a href="../">&larr; Home</a>
+  <span class="title">Forest Fire</span>
+  <a href="https://github.com/TanishkBansode/forestfire">Source</a>
+</header>
+
+<aside class="plot-panel bar hud" id="plot-panel" aria-label="Power-law cluster size distribution" hidden>
+  <div class="panel-head">
+    <span>Cluster distribution P(s)</span>
+    <button type="button" class="btn" id="plot-close" aria-label="Close plot panel">Close</button>
+  </div>
+  <canvas id="plot-canvas" role="img" aria-label="Log-log plot of fire cluster size density P(s) versus s."></canvas>
+</aside>
+
+<aside class="ctrl-panel bar hud" id="ctrl-panel" aria-label="Simulation controls" hidden>
+  <div class="panel-head">
+    <span>Parameters</span>
+    <button type="button" class="btn" id="ctrl-close" aria-label="Close parameters panel">Close</button>
+  </div>
+  <div class="field">
+    <div class="field-head"><label for="c-p">Growth p</label><output id="c-p-out" for="c-p">0.0100</output></div>
+    <input id="c-p" type="range" min="0.002" max="0.05" step="0.001" value="0.01">
+  </div>
+  <div class="field">
+    <div class="field-head"><label for="c-f">Lightning f</label><output id="c-f-out" for="c-f">1.00e-5</output></div>
+    <input id="c-f" type="range" min="-5.7" max="-3.3" step="0.05" value="-5">
+  </div>
+  <div class="field">
+    <div class="field-head"><label for="c-speed">Steps / frame</label><output id="c-speed-out" for="c-speed">1,250</output></div>
+    <input id="c-speed" type="range" min="250" max="15000" step="250" value="1250">
+  </div>
+  <form class="row seed-row" id="c-seed-form">
+    <label for="c-seed" style="color:var(--muted);">Seed</label>
+    <input id="c-seed" type="text" value="42" maxlength="32" spellcheck="false" autocomplete="off">
+    <button type="submit" class="btn">Apply</button>
+  </form>
+  <div class="row" aria-label="Palette">
+    <button type="button" class="btn" data-palette="mineral" aria-pressed="true">Mineral</button>
+    <button type="button" class="btn" data-palette="nocturne" aria-pressed="false">Nocturne</button>
+    <button type="button" class="btn" data-palette="classic" aria-pressed="false">Classic</button>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="c-instant" aria-pressed="false">Instant fires</button>
+    <button type="button" class="btn" id="c-ff">+100 fires</button>
+    <button type="button" class="btn" id="c-reset">Reset empty</button>
+  </div>
+  <div class="hints">Keys: Space pause, L lightning, P plot, C controls, H hide UI, R reset.</div>
+</aside>
+
+<div class="bottom-left bar hud" aria-label="Simulation readouts">
+  <span>density <strong id="r-density">&mdash;</strong></span>
+  <span>fires <strong id="r-fires">&mdash;</strong></span>
+  <span>max <strong id="r-max">&mdash;</strong></span>
+  <span>&tau; <strong id="r-tau">&mdash;</strong></span>
+  <span>R&sup2; <strong id="r-r2">&mdash;</strong></span>
+</div>
+
+<nav class="bottom-right bar hud" aria-label="Simulation actions">
+  <button type="button" class="btn btn-strike" id="b-strike">Strike</button>
+  <button type="button" class="btn" id="b-toggle">Pause</button>
+  <button type="button" class="btn" id="b-plot" aria-pressed="false">Plot</button>
+  <button type="button" class="btn" id="b-ctrl" aria-pressed="false">Controls</button>
+  <button type="button" class="btn" id="b-hide">Hide UI</button>
+</nav>
+
+<button type="button" class="btn" id="restore-ui" aria-label="Show controls">Show UI</button>
+
+<script src="../assets/forestfire.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('sim-canvas');
+  var plotCanvas = document.getElementById('plot-canvas');
+  var plotPanel = document.getElementById('plot-panel');
+  var ctrlPanel = document.getElementById('ctrl-panel');
+
+  var rDensity = document.getElementById('r-density');
+  var rFires = document.getElementById('r-fires');
+  var rMax = document.getElementById('r-max');
+  var rTau = document.getElementById('r-tau');
+  var rR2 = document.getElementById('r-r2');
+
+  var bStrike = document.getElementById('b-strike');
+  var bToggle = document.getElementById('b-toggle');
+  var bPlot = document.getElementById('b-plot');
+  var bCtrl = document.getElementById('b-ctrl');
+  var bHide = document.getElementById('b-hide');
+  var restoreBtn = document.getElementById('restore-ui');
+
+  var cP = document.getElementById('c-p');
+  var cPOut = document.getElementById('c-p-out');
+  var cF = document.getElementById('c-f');
+  var cFOut = document.getElementById('c-f-out');
+  var cSpeed = document.getElementById('c-speed');
+  var cSpeedOut = document.getElementById('c-speed-out');
+  var cSeedForm = document.getElementById('c-seed-form');
+  var cSeed = document.getElementById('c-seed');
+  var cInstant = document.getElementById('c-instant');
+  var cFF = document.getElementById('c-ff');
+  var cReset = document.getElementById('c-reset');
+  var palButtons = Array.prototype.slice.call(document.querySelectorAll('[data-palette]'));
+
+  var cellPx = 8;
+  function computeDims() {
+    cellPx = window.innerWidth < 720 ? 6 : 8;
+    return {
+      cols: Math.max(48, Math.ceil(window.innerWidth / cellPx)),
+      rows: Math.max(48, Math.ceil(window.innerHeight / cellPx))
+    };
+  }
+
+  var dims = computeDims();
+  var palette = 'mineral';
+  var instant = false;
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var running = !prefersReduced;
+  var rafId = 0;
+  var tickCount = 0;
+  var hoverCell = null;
+  var bins = [];
+  var fit = null;
+
+  var sim = ForestFire.createSim({
+    cols: dims.cols,
+    rows: dims.rows,
+    p: 0.01,
+    f: 0.00001,
+    stepsPerFrame: 1250,
+    animateFires: true,
+    seed: '42',
+    palette: palette,
+    burnInFires: 60,
+    warmupFires: 240,
+    startWithActiveFire: true
+  });
+
+  function renderGrid() {
+    sim.renderSlice(canvas, { cellPx: cellPx, cols: dims.cols, rows: dims.rows, hoverCell: hoverCell });
+  }
+
+  function updateReadouts(forcePlot) {
+    var stats = sim.getStats();
+    var dirty = sim.consumeStatsDirty();
+    rDensity.textContent = (stats.density * 100).toFixed(1) + '%';
+    rFires.textContent = stats.fires.toLocaleString();
+    rMax.textContent = stats.maxFire > 0 ? stats.maxFire.toLocaleString() : '—';
+
+    if (dirty || forcePlot) {
+      bins = sim.getLogBins(1.5);
+      fit = sim.getPowerLawFit(bins);
+      rTau.textContent = fit ? fit.tau.toFixed(2) : (stats.fires < 30 ? '…' : '—');
+      rR2.textContent = fit ? fit.r2.toFixed(3) : '—';
+      if (!plotPanel.hidden) {
+        ForestFire.drawPowerLawPlot(plotCanvas, bins, fit, stats, { compact: false, palette: palette });
+      }
+    }
+  }
+
+  function draw(forcePlot) {
+    renderGrid();
+    updateReadouts(forcePlot);
+  }
+
+  function syncToggle() { bToggle.textContent = running ? 'Pause' : 'Play'; }
+
+  function schedule() {
+    if (!rafId && running && !document.hidden) rafId = window.requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    rafId = 0;
+    if (!running || document.hidden) return;
+    sim.stepFrame();
+    renderGrid();
+    tickCount++;
+    if (tickCount % 10 === 0) updateReadouts(false);
+    schedule();
+  }
+
+  function setRunning(next) {
+    running = next;
+    syncToggle();
+    if (running) schedule();
+    else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function setPalette(name) {
+    palette = name;
+    document.body.setAttribute('data-theme', name);
+    palButtons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-palette') === name ? 'true' : 'false');
+    });
+    sim.setParams({ palette: name });
+    draw(true);
+  }
+
+  function setPlotOpen(open) {
+    plotPanel.hidden = !open;
+    bPlot.setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (open) ForestFire.drawPowerLawPlot(plotCanvas, bins, fit, sim.getStats(), { compact: false, palette: palette });
+  }
+
+  function setCtrlOpen(open) {
+    ctrlPanel.hidden = !open;
+    bCtrl.setAttribute('aria-pressed', open ? 'true' : 'false');
+  }
+
+  function setUiHidden(hidden) {
+    document.body.classList.toggle('ui-hidden', hidden);
+    if (hidden) restoreBtn.focus();
+  }
+
+  function strike() {
+    sim.strikeRandom();
+    if (!running) sim.stepFrame();
+    draw(false);
+  }
+
+  function resetEmpty() {
+    sim.reset({
+      seed: cSeed.value.trim() || '42',
+      p: parseFloat(cP.value),
+      f: Math.pow(10, parseFloat(cF.value)),
+      stepsPerFrame: parseInt(cSpeed.value, 10),
+      animateFires: !instant,
+      palette: palette
+    });
+    draw(true);
+  }
+
+  function syncPF() {
+    var pv = parseFloat(cP.value);
+    var maxLogF = Math.log10(pv / 10);
+    if (parseFloat(cF.value) > maxLogF) cF.value = maxLogF.toFixed(2);
+    var fv = Math.pow(10, parseFloat(cF.value));
+    cPOut.textContent = pv.toFixed(4);
+    cFOut.textContent = fv.toExponential(2);
+    sim.setParams({ p: pv, f: fv });
+  }
+
+  canvas.addEventListener('pointermove', function (e) {
+    hoverCell = sim.clientToCell(canvas, e.clientX, e.clientY, cellPx, 0);
+    if (!running) renderGrid();
+  });
+  canvas.addEventListener('pointerleave', function () {
+    hoverCell = null;
+    if (!running) renderGrid();
+  });
+  canvas.addEventListener('click', function (e) {
+    var cell = sim.clientToCell(canvas, e.clientX, e.clientY, cellPx, 0);
+    var res = sim.igniteAt(cell.x, cell.y);
+    if (res.hit === 'tree' && !running) sim.stepFrame();
+    draw(false);
+  });
+
+  bStrike.addEventListener('click', strike);
+  bToggle.addEventListener('click', function () { setRunning(!running); });
+  bPlot.addEventListener('click', function () { setPlotOpen(plotPanel.hidden); });
+  bCtrl.addEventListener('click', function () { setCtrlOpen(ctrlPanel.hidden); });
+  bHide.addEventListener('click', function () { setUiHidden(true); });
+  restoreBtn.addEventListener('click', function () { setUiHidden(false); bHide.focus(); });
+  document.getElementById('plot-close').addEventListener('click', function () { setPlotOpen(false); });
+  document.getElementById('ctrl-close').addEventListener('click', function () { setCtrlOpen(false); });
+
+  palButtons.forEach(function (b) {
+    b.addEventListener('click', function () { setPalette(b.getAttribute('data-palette')); });
+  });
+
+  cP.addEventListener('input', syncPF);
+  cF.addEventListener('input', syncPF);
+  cSpeed.addEventListener('input', function () {
+    var sp = parseInt(cSpeed.value, 10);
+    cSpeedOut.textContent = sp.toLocaleString();
+    sim.setParams({ stepsPerFrame: sp });
+  });
+
+  cSeedForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var seed = cSeed.value.trim() || '42';
+    cSeed.value = seed;
+    sim.reset({
+      seed: seed,
+      p: parseFloat(cP.value),
+      f: Math.pow(10, parseFloat(cF.value)),
+      stepsPerFrame: parseInt(cSpeed.value, 10),
+      animateFires: !instant,
+      palette: palette,
+      burnInFires: 60,
+      warmupFires: 240,
+      startWithActiveFire: true
+    });
+    draw(true);
+  });
+
+  cInstant.addEventListener('click', function () {
+    instant = !instant;
+    cInstant.setAttribute('aria-pressed', instant ? 'true' : 'false');
+    sim.setParams({ animateFires: !instant });
+  });
+
+  cFF.addEventListener('click', function () {
+    sim.advanceFires(100);
+    draw(true);
+  });
+
+  cReset.addEventListener('click', resetEmpty);
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); setRunning(!running); }
+    else if (e.key === 'l' || e.key === 'L') strike();
+    else if (e.key === 'p' || e.key === 'P') setPlotOpen(plotPanel.hidden);
+    else if (e.key === 'c' || e.key === 'C') setCtrlOpen(ctrlPanel.hidden);
+    else if (e.key === 'h' || e.key === 'H') setUiHidden(!document.body.classList.contains('ui-hidden'));
+    else if (e.key === 'r' || e.key === 'R') resetEmpty();
+    else if (e.key === 'Escape') {
+      if (document.body.classList.contains('ui-hidden')) setUiHidden(false);
+      else { setPlotOpen(false); setCtrlOpen(false); }
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!document.hidden && running) schedule();
+  });
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      var next = computeDims();
+      if (next.cols !== dims.cols || next.rows !== dims.rows) {
+        dims = next;
+        sim = ForestFire.createSim({
+          cols: dims.cols,
+          rows: dims.rows,
+          p: parseFloat(cP.value),
+          f: Math.pow(10, parseFloat(cF.value)),
+          stepsPerFrame: parseInt(cSpeed.value, 10),
+          animateFires: !instant,
+          seed: cSeed.value.trim() || '42',
+          palette: palette,
+          burnInFires: 60,
+          warmupFires: 240,
+          startWithActiveFire: true
+        });
+        draw(true);
+      } else if (!plotPanel.hidden) {
+        ForestFire.drawPowerLawPlot(plotCanvas, bins, fit, sim.getStats(), { compact: false, palette: palette });
+      }
+    }, 150);
+  });
+
+  syncToggle();
+  draw(true);
+  if (running) schedule();
+})();
+</script>
+</body>
+</html>
